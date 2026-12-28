@@ -26,7 +26,12 @@ app.use((req, res, next) => {
   res.set({
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy":
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; " +
+      // Google Analytics, see src/analytics.ts.
+      "script-src 'self' https://*.googletagmanager.com; " +
+      "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; " +
+      "img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; " +
+      "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
     "Referrer-Policy": "no-referrer",
   });
   if (req.path.startsWith("/api")) {
