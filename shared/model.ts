@@ -99,6 +99,7 @@ export type RecordView = Pick<
     whole?: boolean;
   };
   card?: string;
+  portraitSource?: string;
   // Patterns that find this record in the text of the local edition. Each one works
   // from the chapter where the book connects this name with the record.
   mention?: [from: number, pattern: string][];

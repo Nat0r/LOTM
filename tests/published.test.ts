@@ -107,3 +107,12 @@ it("offers published chapters and portraits in HTTPS mode with the personal libr
   expect(portrait("a5", 4, false)).toBeUndefined();
   expect(portrait("a5", 5, false)?.format).toBe("webp");
 });
+
+it("links only to portraits that the current chapter can reveal", async () => {
+  const { localWorld } = await import("../server/local");
+  const elland = (at: number) =>
+    localWorld(project(seed, at), false).records.find((r) => r.id === "a110");
+  expect(elland(493)).toBeDefined();
+  expect(elland(493)?.portraitSource).toBeUndefined();
+  expect(elland(494)?.portraitSource).toMatch(/\/images\/THvol20\.jpg/);
+});

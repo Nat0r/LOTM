@@ -191,6 +191,13 @@ function PersonIntro({ r }: { r: RecordView }) {
           <h2>{fullName(r)}</h2>
           <div className="profileRole">{r.fields["Роль"]}</div>
           <StarButton id={r.id} />
+          {r.portraitSource && (
+            <div className="pictureCredit">
+              <a target="_blank" rel="noreferrer" href={r.portraitSource}>
+                Открыть иллюстрацию <ArrowUpRight size={14} />
+              </a>
+            </div>
+          )}
         </div>
       </div>
       <p className="biography">{r.fields["Кратко"] || r.fields["Описание"]}</p>

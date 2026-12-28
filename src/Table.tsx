@@ -355,21 +355,22 @@ function diameter(count: number, narrow: boolean, head: boolean) {
   const size = narrow
     ? count > 12
       ? 58
-      : count > 7
+      : count > 9
         ? 72
-        : 98
+        : 82
     : count > 12
       ? 60
-      : count > 7
+      : count > 9
         ? 78
-        : 112;
+        : 94;
   return head ? size * 1.26 : size;
 }
 function position(n: number, seat: Seat, room: Room, count: number, d: number) {
   if (n === 0) return { x: seat.x, y: seat.y - 150 };
   if (n === 21) return { x: seat.x, y: seat.y - 2 };
-  // A crowded table uses two lanes: on the chair and one step behind it.
-  const inner = count > 7 && (Math.floor((n - 1) / 2) & 1) === 0;
+  if (count <= 9) return { x: seat.x, y: seat.y - 78 * seat.s };
+  // Closely spaced seats need two lanes to keep adjacent portraits clickable.
+  const inner = (Math.floor((n - 1) / 2) & 1) === 0;
   const x = seat.x + seat.side * (inner ? 2 : 76) * seat.s,
     y = seat.y - (inner ? 58 : 74) * seat.s,
     edge = d / 2 + 10;
@@ -408,7 +409,7 @@ function Member({
       className={
         "member" +
         (n === 0 ? " head" : "") +
-        (count > 7 ? " crowded" : "") +
+        (count > 9 ? " crowded" : "") +
         (late !== undefined ? " arriving" : "") +
         (active ? " on" : "")
       }

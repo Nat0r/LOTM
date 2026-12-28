@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { project } from "../server/spoiler";
 import { seed } from "../server/seed";
 import { schema } from "../server/schema";
+import { plate } from "../shared/plate";
 import {
   climbers,
   crossing,
@@ -13,6 +14,34 @@ import {
   voyageLeg,
 } from "../shared/model";
 describe("Spoiler Engine", () => {
+  it("charts Sonia Sea locations as their chapters unlock, with the lost lands beyond the sea", () => {
+    const record = (id: string, at: number) =>
+      project(seed, at).records.find((r) => r.id === id);
+    for (const [id, at] of [
+      ["b60", 8],
+      ["b61", 60],
+      ["b62", 456],
+      ["b44", 497],
+      ["b63", 556],
+      ["b64", 573],
+      ["b65", 574],
+      ["b51", 601],
+      ["b50", 602],
+      ["b53", 698],
+    ] as const) {
+      expect(record(id, at - 1)).toBeUndefined();
+      expect(record(id, at)?.marker).toBeDefined();
+    }
+    const tingen = record("b1", 1)!;
+    expect(plate.west + tingen.marker!.x * plate.width).toBeCloseTo(2180);
+    const east = (id: string) => record(id, 738)!.marker!.x;
+    expect(east("b50")).toBeGreaterThan(east("b47"));
+    expect(east("b51")).toBeGreaterThan(east("b50"));
+    expect(east("b52")).toBeGreaterThan(east("b62"));
+    expect(east("b15")).toBeGreaterThan(east("b52"));
+    expect(uncharted(record("b15", 738)!)).toBe(true);
+    expect(record("b58", 738)?.marker).toBeUndefined();
+  });
   it("starts entirely closed", () => {
     expect(project(seed, 0).records).toEqual([]);
   });

@@ -11,6 +11,7 @@ import {
   type World,
 } from "../shared/model.ts";
 import { travelerNames } from "./third.ts";
+import { portraitSources } from "./portrait-sources.ts";
 
 // Public material is installed separately from the reader's own files.
 const publishedDir = process.env.PUBLISHED_CONTENT_DIR || "data/published";
@@ -297,6 +298,9 @@ export function localWorld(w: World, personal = true) {
       const src = "/api/portrait/" + r.id;
       r.image = { src, credit, url, x, y, zoom, whole };
     }
+    const source = r.kind === "people" && portraitSources.get(r.id);
+    if (!r.image && source && source[0] <= w.limit)
+      r.portraitSource = "https://lordofmysteries.wiki.gg/images/" + source[1];
   }
   return w;
 }
@@ -495,6 +499,13 @@ const aliases: Record<string, Alias> = {
   b37: "Ленбург",
   b38: "Балам",
   b39: "[Мм]ор[а-я]+ Сон[яи]",
+  b60: [[8, "Дубовый остров|Дубовом острове|Дубового острова"]],
+  b61: [[60, "[Оо]стров[а-я]* Сон[яи]"]],
+  b62: [[456, "Гаргас|Гаргасовых островов"]],
+  b63: [[556, "Динос"]],
+  b64: [[573, "Галагос"]],
+  b65: [[574, "Дилинус"]],
+  b66: [[490, "Роллс"]],
   b41: "Красн[а-я]+ Роз",
   g20: "МИ-9",
   g21: "Школ[а-я]+ Изучения Жизн",

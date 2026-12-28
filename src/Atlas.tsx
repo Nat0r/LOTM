@@ -9,24 +9,50 @@ import {
   Focus,
   Compass,
   Route,
+  Waves,
 } from "lucide-react";
 import { calm, motionOf, useApp, Fog, fullscreen } from "./core";
 import { radius, uncharted, voyageLeg, type RecordView } from "../shared/model";
+import { plate } from "../shared/plate";
 type Place = RecordView & { marker: { x: number; y: number } };
+const height = 1024,
+  width = (height * plate.width) / plate.height;
 const point = (r: Place): L.LatLngTuple => [
-  (1 - r.marker.y) * 1024,
-  r.marker.x * 1536,
+  (1 - r.marker.y) * height,
+  r.marker.x * width,
 ];
 const bounds: L.LatLngBoundsExpression = [
   [0, 0],
-  [1024, 1536],
+  [height, width],
 ];
+const soniaPins = new Set([
+  "b27",
+  "b36",
+  "b44",
+  "b45",
+  "b46",
+  "b47",
+  "b48",
+  "b50",
+  "b51",
+  "b53",
+  "b54",
+  "b57",
+  "b59",
+  "b60",
+  "b61",
+  "b62",
+  "b63",
+  "b64",
+  "b65",
+  "b66",
+]);
 // A dark sky with silent lightning marks lands without known coordinates.
 function storm(places: Place[]) {
   const spots = places.filter(uncharted);
   if (!spots.length) return "";
   const xs = spots.map((p) => point(p)[1]),
-    ys = spots.map((p) => 1024 - point(p)[0]);
+    ys = spots.map((p) => height - point(p)[0]);
   const x = (Math.min(...xs) + Math.max(...xs)) / 2,
     y = (Math.min(...ys) + Math.max(...ys)) / 2;
   const rx = (Math.max(...xs) - Math.min(...xs)) / 2 + 120,
@@ -49,7 +75,7 @@ function storm(places: Place[]) {
 }
 function cover(places: Place[], lite: boolean, animate: boolean) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 1536 1024");
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.innerHTML =
     '<defs><radialGradient id="hole"><stop offset="40%"/><stop offset="100%" stop-color="white"/></radialGradient><mask id="known"><rect width="100%" height="100%" fill="white"/>' +
     places
@@ -59,7 +85,7 @@ function cover(places: Place[], lite: boolean, animate: boolean) {
           '<circle fill="url(#hole)" cx="' +
           point(p)[1] +
           '" cy="' +
-          (1024 - point(p)[0]) +
+          (height - point(p)[0]) +
           '" r="' +
           radius(p) +
           '" style="mix-blend-mode:multiply"/>',
@@ -68,7 +94,7 @@ function cover(places: Place[], lite: boolean, animate: boolean) {
     '</mask></defs><g mask="url(#known)"><rect width="100%" height="100%" fill="#20282b"/>' +
     (lite
       ? ""
-      : '<image href="/textures/mist.webp" width="100%" height="100%" preserveAspectRatio="none" opacity=".58"/><image href="/textures/mist.webp" width="100%" height="100%" preserveAspectRatio="none" transform="rotate(180 768 512)" opacity=".28"/>') +
+      : `<image href="/textures/mist.webp" width="100%" height="100%" preserveAspectRatio="none" opacity=".58"/><image href="/textures/mist.webp" width="100%" height="100%" preserveAspectRatio="none" transform="rotate(180 ${width / 2} ${height / 2})" opacity=".28"/>`) +
     "</g>" +
     storm(places);
   return L.svgOverlay(svg, bounds, {
@@ -91,6 +117,7 @@ export default function Atlas() {
     (e): e is Place => e.kind === "map" && !!e.marker,
   );
   const visible = places.filter((r) => !types.includes(r.fields["Тип"]));
+  const sonia = visible.filter((r) => soniaPins.has(r.id));
   const mapped = new Map(
     visible.filter((r) => !uncharted(r)).map((r) => [r.id, r]),
   );
@@ -119,16 +146,17 @@ export default function Atlas() {
     (e) => e.kind === "map" && e.fields["Слой"] === "Подложка" && e.image,
   );
   const still = calm(u);
-  function reset() {
+  function reset(all = false) {
     const map = leaf.current!;
     // On a phone distant uncharted lands would shrink the continent too much.
     const charted = places.filter((p) => !uncharted(p));
-    const shown = map.getSize().x < 700 && charted.length ? charted : places;
+    const shown =
+      !all && map.getSize().x < 700 && charted.length ? charted : places;
     if (places.length)
       map.fitBounds(L.latLngBounds(shown.map(point)), {
         animate: false,
         maxZoom: 1.0,
-        padding: [Math.min(82, map.getSize().x * 0.16), 100],
+        padding: [Math.min(82, map.getSize().x * 0.12), 72],
       });
     else map.fitBounds(bounds, { animate: false });
   }
@@ -138,9 +166,9 @@ export default function Atlas() {
       attributionControl: false,
       maxBounds: [
         [-300, -460],
-        [1324, 1996],
+        [height + 300, width + 460],
       ],
-      minZoom: -2,
+      minZoom: -3,
       maxZoom: 4,
       zoomSnap: 0.25,
       zoomDelta: 0.75,
@@ -186,10 +214,14 @@ export default function Atlas() {
     if (places.length) {
       // Move from the fog to the first known places once. Later updates leave the viewport alone.
       if (lastLevel.current === 0) reset();
-      L.imageOverlay(
-        custom?.image?.src || "/api/plate?at=" + w.limit,
-        bounds,
-      ).addTo(group);
+      L.imageOverlay("/api/plate?at=" + w.limit, bounds).addTo(group);
+      if (custom?.image) {
+        const legacyWidth = (height * 1350) / plate.height;
+        L.imageOverlay(custom.image.src, [
+          [0, 0],
+          [height, legacyWidth],
+        ]).addTo(group);
+      }
       cover(places, motionOf(u) === "lite", lastLevel.current < w.limit).addTo(
         group,
       );
@@ -405,7 +437,27 @@ export default function Atlas() {
             <Route />
           </button>
         )}
-        <button aria-label="Вся карта" onClick={reset}>
+        {sonia.length >= 2 && (
+          <button
+            aria-label="Приблизить море Соня"
+            title="Море Соня"
+            onClick={() => {
+              list(false);
+              query("");
+              panel(false);
+              showItinerary(false);
+              leaf.current?.fitBounds(L.latLngBounds(sonia.map(point)), {
+                maxZoom: 1.5,
+                paddingTopLeft: [28, 72],
+                paddingBottomRight: [28, 60],
+                animate: false,
+              });
+            }}
+          >
+            <Waves />
+          </button>
+        )}
+        <button aria-label="Вся карта" onClick={() => reset(true)}>
           <Focus />
         </button>
         <button
@@ -467,8 +519,8 @@ export default function Atlas() {
       </div>
       <button className="legend" onClick={() => modal("progress")}>
         Глава {w.limit}
-        {w.limit > 0 ? " · Северный континент · фанатская карта" : ""}
-        {places.some(uncharted) ? " · пунктиром — место неизвестно" : ""}
+        {w.limit > 0 ? " · Фанатская карта" : ""}
+        {places.some(uncharted) ? " · фиолетовым — место неизвестно" : ""}
         {custom ? " · " + custom.image?.credit : ""}
       </button>
     </main>

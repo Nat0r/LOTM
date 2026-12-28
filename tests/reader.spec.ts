@@ -171,7 +171,8 @@ test("archive screens and audio controls", async ({ page }) => {
     await page.keyboard.press("Escape");
   }
   await page.goto("/#map");
-  await expect(page.locator(".pin")).toHaveCount(6);
+  await expect(page.locator('.pin[title="Море Соня"]')).toBeVisible();
+  await expect(page.locator('.pin[title="Дубовый остров"]')).toHaveCount(0);
   await page.getByLabel("Найти место").fill("пекарня");
   await page
     .getByRole("button", { name: /Пекарня Смирин/ })
@@ -391,6 +392,26 @@ test("tarot table has room for every chair", async ({ page }) => {
     ).toBeLessThanOrEqual(size.width);
   }
 });
+test("the eighth Tarot member leaves every seated member labelled", async ({
+  page,
+}) => {
+  await page.goto("/#tarot");
+  await manual(page, 564);
+  await expect(page.locator(".member")).toHaveCount(7);
+  await manual(page, 565);
+  for (const size of [
+    { width: 1366, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size);
+    await expect(page.locator(".member .plate:visible")).toHaveCount(8);
+    const seat = page.locator(".member").filter({ hasText: "Отшельник" });
+    await expect(seat).toBeVisible();
+    await seat.click();
+    await expect(page.locator(".spotlight")).toContainText("Каттлея");
+    await page.keyboard.press("Escape");
+  }
+});
 test("mysteries are sorted by verdict and keep every clue", async ({
   page,
 }) => {
@@ -413,6 +434,26 @@ test("lands without coordinates appear on the map", async ({ page }) => {
   await expect(page.locator(".pin.lost")).toHaveCount(2);
   await page.locator('[title^="Город Серебра"]').click();
   await expect(page.getByRole("dialog")).toContainText("разряды молний");
+});
+test("the Sonia Sea view charts island stops and hides future pins", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#map");
+  await manual(page, 572);
+  const island = page.locator('.pin[title="Остров Галагос"]');
+  await expect(island).toHaveCount(0);
+  await manual(page, 573);
+  await page.getByRole("button", { name: "Вся карта" }).click();
+  await expect(
+    page.locator('.pin[title^="Земли, забытые богами"]'),
+  ).toBeInViewport();
+  await page.getByRole("button", { name: "Приблизить море Соня" }).click();
+  await expect(island).toBeInViewport();
+  await island.click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Открыто после главы 573",
+  );
 });
 test("progress beyond the last chapter is trimmed", async ({ page }) => {
   await page.addInitScript(() => {
