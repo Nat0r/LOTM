@@ -1,0 +1,368 @@
+.grove {
+  position: relative;
+  height: calc(100dvh - var(--top));
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 60% 46% at 50% 104%, #4a3a2080, transparent),
+    radial-gradient(ellipse at 50% 0, #29323a, transparent 62%), #0f1416;
+}
+.grove > .fog {
+  z-index: 2;
+  opacity: 0.55;
+  mask-image: linear-gradient(#000 4%, transparent 34% 78%, #000);
+}
+.groveBar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 92px;
+  padding: 0 4.1vw;
+}
+.groveBar > div {
+  margin-right: auto;
+}
+.groveBar h1 {
+  font-size: 38px;
+}
+.groveBar small {
+  display: block;
+  margin-top: 4px;
+  color: var(--pale);
+}
+.groveBar .search {
+  flex: 0 1 300px;
+  height: 45px;
+}
+.groveBar .line {
+  background: #101516;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.groveView {
+  position: absolute;
+  inset: 92px 0 0;
+  display: flex;
+  overflow: auto;
+  outline: none;
+  cursor: grab;
+  scrollbar-color: #776540 transparent;
+  user-select: none;
+}
+.groveView:active {
+  cursor: grabbing;
+}
+.tree {
+  position: relative;
+  flex-shrink: 0;
+  margin: auto auto 0;
+}
+.tree svg {
+  position: absolute;
+  inset: 0;
+}
+.limb {
+  opacity: 0.94;
+}
+.stem path {
+  fill: none;
+  stroke: #b2935b;
+  stroke-width: 2.4;
+}
+.stem .unknown {
+  stroke: #7d7560;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 8;
+}
+.cross path {
+  fill: none;
+  stroke: #f0d08e;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 5px #e9c67faa);
+}
+.cross.guess path {
+  stroke: #b9a7e0;
+  stroke-width: 1.6;
+  stroke-dasharray: 7 7;
+  filter: none;
+}
+.dim {
+  opacity: 0.16;
+}
+.branch {
+  position: absolute;
+  top: 0;
+  width: 0;
+  transition: opacity 0.25s;
+}
+.bud,
+.rung {
+  position: absolute;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.bud {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: radial-gradient(#1c2225 55%, #1c222500 72%);
+}
+.bud img {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s;
+}
+.bud:hover img {
+  transform: scale(1.14);
+}
+.rung {
+  width: 118px;
+  height: 50px;
+}
+.rungLink {
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.medal {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  outline: 1px solid #bfa67547;
+  outline-offset: 3px;
+  background: radial-gradient(circle at 50% 35%, #42382a, #161b1d 75%);
+  color: #f0d49c;
+  font: 600 24px/1 var(--title);
+  transition: box-shadow 0.25s;
+}
+.rung .medal {
+  margin: 0 auto;
+}
+.rungLink:hover .medal {
+  box-shadow: 0 0 22px #d8b77c80;
+}
+.budName {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  width: 120px;
+  transform: translateX(-50%);
+  font: 600 19px/1.05 var(--title);
+  color: #ffe9bd;
+  text-shadow:
+    0 0 5px #0d1113,
+    0 0 5px #0d1113,
+    0 0 12px #0d1113,
+    0 0 12px #0d1113;
+}
+.gap .medal {
+  border-style: dashed;
+  border-color: #6f746f;
+  outline: 0;
+  background: #161b1d;
+  color: #8c938f;
+}
+.rungName {
+  max-width: 116px;
+  padding: 1px 6px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.3;
+  background: #0f1416c9;
+}
+.fresh .medal {
+  animation: kindle 2.2s ease-in-out infinite alternate;
+}
+@keyframes kindle {
+  to {
+    box-shadow: 0 0 24px #e9c67fb0;
+  }
+}
+.climbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.climbers .portrait {
+  width: 32px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 1px solid #d9bd83;
+}
+.climbers button:hover .portrait {
+  outline-width: 2px;
+}
+.climbers .glyph {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  font-size: 15px;
+}
+.rung .climbers {
+  position: absolute;
+  left: calc(50% + 15px);
+  top: -13px;
+  margin: 0;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.rung .climbers button + button {
+  margin-left: -9px;
+}
+.groveNote {
+  position: absolute;
+  z-index: 5;
+  right: 22px;
+  bottom: 16px;
+  margin: 0;
+  padding: 7px 14px;
+  background: #101516e0;
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+.groveNote i {
+  display: inline-block;
+  width: 26px;
+  height: 0;
+  margin: 0 5px 3px 0;
+  border-top: 2px solid #f0d08e;
+}
+.groveNote .guess {
+  margin-left: 14px;
+  border-top: 2px dashed #b9a7e0;
+}
+@media (max-width: 760px) {
+  .groveBar {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 8px;
+    height: 128px;
+    padding: 0 16px;
+  }
+  .groveView {
+    top: 128px;
+  }
+  .groveBar h1 {
+    font-size: 29px;
+  }
+  .groveBar > div {
+    width: 100%;
+  }
+  .groveBar .search {
+    flex: 1;
+    height: 42px;
+    min-width: 0;
+  }
+  .groveBar .line {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .groveNote {
+    left: 12px;
+    right: auto;
+    bottom: 12px;
+  }
+}
+.ladder {
+  list-style: none;
+  padding: 0;
+}
+.ladder {
+  margin: 24px 0;
+}
+.ladder > li {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  padding-bottom: 26px;
+}
+.ladder > li:before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 48px;
+  bottom: 0;
+  width: 1px;
+  background: #a88c5a;
+}
+.ladder > li:has(+ .gap):before,
+.ladder > .gap:before,
+.ladder > li:last-child:before {
+  background: repeating-linear-gradient(#a88c5a 0 4px, transparent 4px 9px);
+}
+.ladder > li > div {
+  min-width: 0;
+}
+.dossier .ladder h3 {
+  margin: 2px 0 4px;
+  font-size: 25px;
+}
+.ladder p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ladder .climbers {
+  justify-content: flex-start;
+}
+.ladder .rungChapter {
+  gap: 7px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--gold);
+}
+.rungChapter svg.lucide {
+  width: 15px;
+}
+.pin.lost {
+  background: #2a2140;
+  border: 2px dashed #b9a7e0;
+}
+.pin.lost:after {
+  background: #cfc0f2;
+}
+.map .lost .caption {
+  background: #1b1628f0;
+  border: 1px dashed #a391cc;
+  color: #e6dcfb;
+}
+.storm .edge {
+  fill: none;
+  stroke: #a391cc;
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 9;
+}
+.storm .bolt {
+  fill: none;
+  stroke: #d9ccff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  opacity: 0.35;
+  animation: flash 7s linear infinite;
+}
+.storm .late {
+  animation-delay: 3.1s;
+}
+@keyframes flash {
+  0%,
+  88%,
+  93%,
+  100% {
+    opacity: 0.16;
+  }
+  90%,
+  95% {
+    opacity: 1;
+  }
+}

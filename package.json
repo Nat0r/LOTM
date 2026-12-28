@@ -1,0 +1,44 @@
+{
+  "name": "lotm",
+  "version": "1.0.0",
+  "description": "Над серым туманом — интерактивный атлас читателя",
+  "scripts": {
+    "test": "vitest run tests/spoiler.test.ts",
+    "build": "tsc && vite build",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.ts",
+    "dev": "npm run build && npm start",
+    "e2e": "playwright test",
+    "check": "tsc",
+    "validate": "node server/check-import.ts"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource/manrope": "^6.0.0",
+    "@fontsource/pt-serif": "^6.0.0",
+    "express": "^5.3.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24.14.0"
+  }
+}

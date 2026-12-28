@@ -1,0 +1,47 @@
+name: lotm
+services:
+  app:
+    build: .
+    init: true
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4173"
+      DB_PATH: /app/data/atlas.sqlite
+      SECURE_COOKIE: "1"
+      LOCAL_LIBRARY: "0"
+      ADMIN_TOKEN: ""
+    volumes:
+      - atlas:/app/data
+    ports:
+      - "127.0.0.1:${LOTM_LOCAL_PORT:-4173}:4173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4173/api/world').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      LOTM_HOSTNAME: ${LOTM_HOSTNAME:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+volumes:
+  atlas:
+  certificates:
+  caddy_config:

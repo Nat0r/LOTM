@@ -1,0 +1,27 @@
+{
+  "id": "draft-example",
+  "kind": "people",
+  "name": "Пример для редактора",
+  "at": 1,
+  "published": false,
+  "source": "Учебная запись. Требует сверки с источником.",
+  "facts": [
+    {
+      "at": 1,
+      "property": "Описание",
+      "value": "Тестовая версия",
+      "source": "Пример, не относится к сюжету",
+      "published": false
+    },
+    {
+      "at": 3,
+      "property": "Описание",
+      "value": "Вторая тестовая версия",
+      "source": "Пример, не относится к сюжету",
+      "published": false
+    }
+  ],
+  "links": [],
+  "markers": [],
+  "images": []
+}

@@ -1,0 +1,219 @@
+.references {
+  margin: 24px 0 30px;
+}
+.references h3 {
+  margin-bottom: 4px;
+}
+.references > small,
+.reference small {
+  color: var(--pale);
+  display: block;
+  font-size: 12px;
+}
+.reference {
+  margin-top: 16px;
+  border-left: 1px solid var(--border);
+  padding-left: 16px;
+  position: relative;
+}
+.reference:before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 7px;
+  transform: rotate(45deg);
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+}
+.reference b {
+  display: block;
+  color: var(--paper);
+  font: 600 22px var(--title);
+  margin: 5px 0;
+}
+.reference p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 5px 0;
+}
+.reference blockquote {
+  margin: 8px 0;
+  color: var(--paper);
+  font: 16px/1.5 var(--body);
+}
+.refbuttons,
+.refhead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--gold);
+  font-size: 13px;
+}
+.refbuttons button,
+.refbuttons a {
+  padding: 9px 0;
+  gap: 6px;
+}
+.refbuttons svg.lucide {
+  width: 16px;
+}
+.references > .search {
+  margin-top: 15px;
+  height: 40px;
+}
+.references > .line {
+  margin-top: 20px;
+}
+.sceneIntro {
+  max-width: 560px;
+  margin: 12px auto 25px;
+  padding: 22px;
+  border: 1px solid var(--border);
+}
+.sceneIntro p {
+  font: 18px/1.65 var(--body);
+  margin: 8px 0;
+}
+.sceneIntro button {
+  color: var(--gold);
+  font-size: 14px;
+  margin-top: 8px;
+}
+.prose .highlight {
+  background: #cba05129;
+  outline: 1px solid var(--gold);
+  outline-offset: 6px;
+}
+.mapCredit {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  z-index: 440;
+  text-align: right;
+  font-size: 12px;
+  color: #dfd3b8;
+  text-shadow: 0 1px 5px #000;
+  right: 80px;
+  background: #101516cf;
+  padding: 7px 12px;
+}
+.mapCredit span {
+  display: block;
+  color: #bbc1bd;
+  font-size: 11px;
+}
+.pin.stream {
+  background: #345963;
+}
+.pin.region {
+  background: #483621;
+}
+.pin:after {
+  inset: 30%;
+}
+.map .country.leaflet-tooltip {
+  background: #f2deb4e8;
+  color: #40301d;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 16px;
+  border: 1px solid #6b5434;
+}
+.atlas .leaflet-container {
+  background:
+    linear-gradient(#1b2226b8, #171f22b8),
+    url("/mist.svg") center/cover !important;
+}
+.map .leaflet-image-layer {
+  transition: opacity 0.45s;
+}
+@media (max-width: 720px) {
+  .mapCredit {
+    left: 10px;
+    right: auto;
+    bottom: 12px;
+    padding: 5px 10px;
+  }
+  .mapCredit span {
+    display: none;
+  }
+  .atlas .legend {
+    bottom: 51px;
+    font-size: 11px;
+    padding: 7px;
+  }
+  .map .placeLabel.country.leaflet-tooltip {
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 3px 4px;
+  }
+  .cartography section button {
+    flex-wrap: wrap;
+  }
+}
+.map .caption {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  white-space: nowrap;
+  line-height: 1.2;
+  font: 600 19px var(--title);
+  color: #fff2c9;
+  background: #191b18f0;
+  border: 1px solid #d5b274;
+  padding: 3px 10px;
+  box-shadow: 0 2px 6px #0004;
+}
+.pin:hover .caption,
+.pin:focus-visible .caption {
+  visibility: visible !important;
+  outline: 1px solid var(--paper);
+  left: 50%;
+  top: 50%;
+  z-index: 900;
+}
+.pin .caption:not([style*="translate"]) {
+  transform: translate(-50%, 15px);
+}
+.map .region .caption {
+  background: #f2deb4eb;
+  border-color: #675331;
+  color: #392a1b;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-size: 15px;
+}
+.map .stream .caption {
+  font-size: 15px;
+  background: #1f4445;
+}
+.cloudmap,
+.staticmap {
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent),
+    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+.cartography section:not(.layers) {
+  position: absolute;
+  top: 51px;
+  left: 0;
+  width: min(330px, 90vw);
+  border-top: 0;
+}
+.cartography section button small {
+  margin-left: auto;
+  font-size: 11px;
+}
+@media (max-width: 700px) {
+  .map .caption {
+    font-size: 15px;
+    padding: 3px 6px;
+  }
+  .map .region .caption {
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 2px 5px;
+  }
+}

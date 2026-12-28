@@ -1,0 +1,342 @@
+@import "@fontsource/pt-serif/latin-400-italic.css";
+@import "@fontsource/pt-serif/cyrillic-400-italic.css";
+.people {
+  grid-template-columns: repeat(auto-fill, minmax(min(248px, 100%), 1fr));
+  gap: 22px;
+}
+.character {
+  background: linear-gradient(150deg, #22292b, #14191b);
+  box-shadow: 0 12px 24px #0001;
+}
+.character .entryLink {
+  padding: 0;
+  gap: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: 100%;
+}
+.portrait {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #353332, #121717);
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1.04;
+}
+.portrait:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  box-shadow: inset 0 0 38px #05090b45;
+  pointer-events: none;
+}
+.portrait img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  display: block;
+}
+.character .portrait {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.character .portrait:after {
+  background: linear-gradient(0deg, #101416ab, transparent 25%);
+}
+.character .icon,
+.openedAt {
+  background: #0b0f11de;
+  border: 1px solid #e6ca8e5e;
+  color: #edcf96;
+}
+.character .icon {
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.character .icon svg {
+  width: 17px;
+}
+.openedAt {
+  position: absolute;
+  top: 14px;
+  left: 13px;
+  font-size: 12px;
+  padding: 3px 9px;
+}
+.characterCopy {
+  position: relative;
+  padding: 19px 21px 23px;
+}
+.characterCopy:before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 24px;
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  border: 2px solid #232727;
+}
+.characterCopy small,
+.profileRole {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.045em;
+}
+.characterCopy h3 {
+  margin: 5px 0 9px;
+  font-size: 28px;
+  line-height: 1.04;
+}
+.characterCopy p {
+  display: block;
+  overflow: visible;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.character:hover h3 {
+  color: #f6d69d;
+}
+.missing {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #332f27, #11191c);
+}
+.side:has(.profile) {
+  max-width: min(100vw, 586px);
+  scrollbar-color: #776540 #15191b;
+}
+.profileIntro {
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  align-items: center;
+  gap: 26px;
+}
+.profileIntro .portrait {
+  aspect-ratio: 4/5;
+  outline: 1px solid #bfa67585;
+  outline-offset: 4px;
+}
+.profileIntro h2 {
+  margin: 6px 0;
+  padding-right: 0;
+  font-size: clamp(29px, 4vw, 44px);
+}
+.profileIntro small {
+  font-size: 12px;
+  color: var(--pale);
+}
+.profileRole {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.profileIntro .icon {
+  color: var(--gold);
+  margin-top: 12px;
+}
+.profile .biography {
+  font: 18px/1.6 var(--body);
+  margin: 26px 0 20px;
+  color: var(--paper);
+}
+.profile dl {
+  margin: 0;
+}
+.profile dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 32%) 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  align-items: baseline;
+}
+.profile dd {
+  margin: 0;
+  font-size: 14px;
+}
+.profile h3 {
+  font-size: 29px;
+}
+.moment {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--border);
+}
+.moment:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.moment button {
+  padding: 12px 0;
+  font-size: 14px;
+  text-align: left;
+}
+.moment button:first-child {
+  width: 74px;
+  flex-shrink: 0;
+  color: var(--gold);
+  font-size: 13px;
+  justify-content: start;
+}
+.moment button:first-child:hover {
+  text-decoration: underline;
+}
+.moment button + button {
+  flex: 1;
+  justify-content: space-between;
+}
+.moment svg {
+  width: 15px;
+  flex-shrink: 0;
+}
+.relation .portrait {
+  width: 42px;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+.profile .relation > span:nth-child(2) {
+  flex: 1;
+}
+.profile .relation > svg:first-child {
+  margin: 0 11px;
+}
+.relation .glyph,
+.cast .glyph {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  font-size: 20px;
+}
+.file.line {
+  color: var(--gold);
+}
+.cast {
+  border-top: 1px solid var(--border);
+  padding: 22px 0;
+}
+.cast > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 16px;
+}
+.cast button {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 104px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.cast .portrait {
+  width: 68px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 1px solid var(--border);
+  outline-offset: 3px;
+}
+.pictureCredit {
+  font-size: 12px;
+  color: var(--pale);
+  margin-bottom: 20px;
+}
+.edition {
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  text-wrap: pretty;
+}
+.edition p {
+  margin: 0 0 0.58em;
+}
+.edition p:first-child:first-letter {
+  float: none;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+.edition em {
+  font-style: italic;
+}
+.edition sup {
+  line-height: 0;
+}
+.edition sup button {
+  line-height: 1.35;
+  min-width: 1.45em;
+  color: var(--gold);
+  font-size: 0.9em;
+  padding: 0 0.2em;
+  vertical-align: baseline;
+  text-decoration: underline;
+}
+.edition .sceneBreak {
+  text-align: center;
+  color: var(--gold);
+  margin: 1.5em auto;
+}
+.sceneBreak:before,
+.sceneBreak:after {
+  background: var(--border);
+  content: "";
+  display: inline-block;
+  width: 3em;
+  height: 1px;
+  vertical-align: middle;
+  margin: 0 0.7em;
+}
+.translator {
+  font-size: 15px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 30px;
+}
+.translator p {
+  margin-top: 12px;
+}
+@media (max-width: 650px) {
+  .profileIntro {
+    gap: 18px;
+  }
+  .profile dl > div {
+    display: block;
+  }
+  .profileIntro .portrait {
+    aspect-ratio: 3/4;
+  }
+  .people {
+    gap: 18px;
+  }
+  .character .portrait {
+    aspect-ratio: 1.23;
+  }
+  .profileIntro .icon {
+    margin-top: 5px;
+  }
+  .profile .biography {
+    font-size: 17px;
+  }
+  .profileIntro h2 {
+    font-size: 30px;
+  }
+  .profileRole {
+    font-size: 13px;
+  }
+  .profile dt {
+    margin-bottom: 4px;
+  }
+  .side:has(.profile) .dialogBody {
+    padding: 46px 22px 30px;
+  }
+  .edition {
+    width: 100%;
+  }
+}
