@@ -91,4 +91,9 @@ it("offers published chapters and portraits in HTTPS mode with the personal libr
   expect(
     Object.keys(matches(after.volumes, find(after), 5, false)),
   ).toHaveLength(5);
+  expect(after.records.find((r) => r.id === "a5")?.image?.src).toBe(
+    "/api/portrait/a5",
+  );
+  expect(portrait("a5", 4, false)).toBeUndefined();
+  expect(portrait("a5", 5, false)?.format).toBe("webp");
 });

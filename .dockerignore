@@ -11,3 +11,5 @@
 !shared/**
 !server/
 !server/**
+!gallery/
+!gallery/**

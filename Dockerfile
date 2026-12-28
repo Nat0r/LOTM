@@ -17,6 +17,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/server ./server
 COPY --from=build /app/shared ./shared
 COPY --from=build /app/dist ./dist
+COPY gallery ./gallery
 RUN install -d -o node -g node /app/data && install -o node -g node /dev/null /app/data/.keep
 USER node
 EXPOSE 4173

@@ -165,6 +165,10 @@ const publicPictures = watched<Record<string, unknown>>(
   join(publishedDir, "portraits", "index.json"),
   {},
 );
+const bundledPictures = watched<Record<string, unknown>>(
+  "gallery/index.json",
+  {},
+);
 const publicPicture = z.object({
   at: z.number().int().nonnegative(),
   format: z.enum(["png", "jpeg", "webp"]),
@@ -181,6 +185,7 @@ function picture(
   personal: boolean,
   local: Record<string, Picture> = personal && localOnly ? pictures() : {},
   shared = publicPictures(),
+  bundled = bundledPictures(),
 ) {
   if (!/^[a-z]\d+$/.test(id)) return;
   const own = local?.[id];
@@ -189,12 +194,15 @@ function picture(
     if (statSync(file, { throwIfNoEntry: false })?.isFile())
       return { entry: own, file };
   }
-  const source = shared?.[id];
+  // An owner-installed version can have a later reveal than the bundled art.
+  const overridden = shared?.[id] !== undefined;
+  const source = overridden ? shared[id] : bundled?.[id];
   if (!source) return;
   const sharedEntry = publicPicture.safeParse(source);
   if (!sharedEntry.success || sharedEntry.data.at > limit) return;
   const entry = sharedEntry.data;
-  const file = join(publishedDir, "portraits", id + "." + entry.format);
+  const directory = overridden ? join(publishedDir, "portraits") : "gallery";
+  const file = join(directory, id + "." + entry.format);
   if (statSync(file, { throwIfNoEntry: false })?.isFile())
     return { entry, file };
 }
@@ -244,6 +252,7 @@ export function localWorld(w: World, personal = true) {
   const texts = w.volumes.some((v) => v.local || v.published);
   const gallery = personal && localOnly ? pictures() : {};
   const shared = publicPictures();
+  const bundled = bundledPictures();
   for (const r of w.records) {
     if (texts && aliases[r.id])
       r.mention = named(r.id)
@@ -258,10 +267,17 @@ export function localWorld(w: World, personal = true) {
         if (l.context) l.context = translate(l.context);
       }
     }
-    const img = picture(r.id, w.limit, personal, gallery, shared)?.entry;
+    const img = picture(
+      r.id,
+      w.limit,
+      personal,
+      gallery,
+      shared,
+      bundled,
+    )?.entry;
     if (r.kind === "tarot") {
       const cardId = r.id.replace("t", "k");
-      if (picture(cardId, w.limit, personal, gallery, shared))
+      if (picture(cardId, w.limit, personal, gallery, shared, bundled))
         r.card = "/api/portrait/" + cardId;
     }
     const early = !pictured(r.id, r.kind, r.fields[crest]);
