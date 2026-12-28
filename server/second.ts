@@ -5,7 +5,7 @@ import { locate } from "./volume.ts";
 
 // Volume II. Every line opens with the chapter that states it, a guess stays a guess.
 // The records live in volume2.json, one per line, so they are easy to correct.
-type Volume = {
+export type VolumeContent = {
   // Lines of an earlier edition that turned out to be wrong. Edited ones stay.
   retired: [id: string, at: number, property: string, value: string][];
   entries: [id: string, kind: Kind, at: number, name: string][];
@@ -25,12 +25,16 @@ type Volume = {
     bond?: Bond,
   ][];
 };
-const volume: Volume = JSON.parse(
+const volume: VolumeContent = JSON.parse(
   readFileSync(new URL("./volume2.json", import.meta.url), "utf8"),
 );
 const ids = (list: string) => list.split(" ").filter(Boolean);
 
 export function second(input: Book): Book {
+  return addVolumeContent(input, volume);
+}
+
+export function addVolumeContent(input: Book, volume: VolumeContent): Book {
   const data = structuredClone(input);
   const { index, create, fact, drop } = editor(data);
   const last = data.chapters.length;
@@ -63,7 +67,7 @@ export function second(input: Book): Book {
   for (const [at, name, text, who, key] of volume.scenes) {
     if (at > last) continue;
     const scene = create("c" + at, "events", at, name);
-    fact(scene, at, "Описание", text);
+    if (text) fact(scene, at, "Описание", text);
     for (const id of ids(who)) link(scene, id, at, "Упоминание");
     for (const id of ids(key))
       link(index.get(id), "c" + at, at, "Ключевое событие");

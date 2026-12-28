@@ -506,6 +506,18 @@
   cursor: default;
   animation-name: rise;
 }
+.stringOfNotes .pinned:not(.question) {
+  cursor: pointer;
+}
+.boardEvidence .evidence {
+  position: static;
+  width: auto;
+  max-height: none;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
 .stringOfNotes .pinned:before {
   left: -29px;
   top: 20px;

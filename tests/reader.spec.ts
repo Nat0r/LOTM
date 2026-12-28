@@ -419,15 +419,15 @@ test("progress beyond the last chapter is trimmed", async ({ page }) => {
     if (!localStorage.getItem("fog:lotm:v1"))
       localStorage.setItem(
         "fog:lotm:v1",
-        JSON.stringify({ current: 600, done: 590, max: 590 }),
+        JSON.stringify({ current: 800, done: 790, max: 790 }),
       );
   });
   // The refused request is expected here and is reported by the browser.
   await page.goto("/");
-  await expect(page.getByText("Том II · 269 из 269")).toBeVisible();
+  await expect(page.getByText("Том III · 256 из 256")).toBeVisible();
   await page.goto("/#reader");
-  await expect(page.getByLabel("Глава", { exact: true })).toHaveValue("482");
-  await expect(page.getByLabel("Том", { exact: true })).toHaveValue("2");
+  await expect(page.getByLabel("Глава", { exact: true })).toHaveValue("738");
+  await expect(page.getByLabel("Том", { exact: true })).toHaveValue("3");
   expect(errors.splice(0).every((e) => e.includes("400"))).toBe(true);
 });
 test("next chapter marks the current one and the news wait on the main page", async ({
@@ -739,4 +739,51 @@ test("volume II opens its people, seats and paths", async ({ page }) => {
   await expect(page.locator(".branch")).toHaveCount(22);
   await page.goto("/#bonds");
   await expect(page.locator(".soul").first()).toBeVisible();
+});
+
+test("the third-volume voyage opens by arrival and preserves the map view in another tab", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await manual(page, 496);
+  const map = await page.context().newPage();
+  await map.goto("/#map");
+  const route = map.getByRole("button", { name: "Маршрут путешествия" });
+  const plate = map.locator("img.leaflet-image-layer").first();
+  await expect(plate).toHaveAttribute("src", "/api/plate?at=496");
+  await expect(route).toHaveCount(0);
+  const width = async () => (await plate.boundingBox())!.width;
+  const initial = await width();
+  await map.getByTitle("Приблизить").click();
+  await expect.poll(width).toBeGreaterThan(initial);
+  const zoomed = await width();
+  await manual(page, 497);
+  await expect(plate).toHaveAttribute("src", "/api/plate?at=497");
+  await expect.poll(width).toBeCloseTo(zoomed, 0);
+
+  await route.click();
+  const itinerary = map.getByRole("region", { name: "Маршрут путешествия" });
+  await expect(
+    itinerary.getByRole("button", { name: "Гавань Дамир" }),
+  ).toBeVisible();
+  await expect(itinerary.getByText("Гавань Банси")).toHaveCount(0);
+  await itinerary.getByRole("button", { name: "Глава 497" }).click();
+  await expect(map.getByLabel("Глава", { exact: true })).toHaveValue("497");
+  await expect(map.getByLabel("Том", { exact: true })).toHaveValue("3");
+  await map.close();
+});
+
+test("the mobile case list opens a clue and jumps to its chapter", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await manual(page, 45);
+  await page.goto("/#board");
+  await page.getByLabel("Дело").selectOption("d1");
+  await page.locator(".stringOfNotes .pinned.paper p").first().click();
+  const clue = page.getByRole("dialog");
+  await expect(clue.locator(".evidenceText")).toBeVisible();
+  await clue.getByRole("button", { name: "К абзацу" }).click();
+  await expect(page.locator(".prose")).toBeVisible();
 });

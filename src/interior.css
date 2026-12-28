@@ -458,6 +458,53 @@ summary {
   min-width: 200px;
   padding: 0 20px;
 }
+.cartography .itinerary {
+  position: absolute;
+  top: 54px;
+  left: 0;
+  width: min(390px, 100%);
+  max-height: 55dvh;
+  padding: 14px 18px;
+}
+.itinerary h2 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+.itinerary ol {
+  list-style: none;
+  margin: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+.itinerary li {
+  position: relative;
+  padding: 6px 0;
+}
+.itinerary li::before {
+  content: "";
+  position: absolute;
+  top: 0.9em;
+  left: -16px;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+.cartography .itinerary button {
+  width: auto;
+  padding: 4px 0;
+  text-align: left;
+}
+.itinerary .stops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 7px;
+}
+.cartography .itinerary .legChapter {
+  font-size: 0.85em;
+  text-decoration: underline;
+}
 .legend {
   bottom: 20px;
   font-size: 13px;

@@ -169,6 +169,7 @@ export const journal = (w: World) =>
 // Places without real coordinates are drawn inside the fog and reveal nothing.
 export const uncharted = (r: RecordView) =>
   r.fields["Место на карте"] === "Условное";
+export const voyageLeg = "Участок маршрута";
 export const crossing = "Сходятся на высших ступенях",
   possible = "Возможно, сходятся";
 export const verdicts = [

@@ -21,7 +21,7 @@ import {
   Scan,
   X,
 } from "lucide-react";
-import { api, calm, useApp, useMedia, Empty, titles } from "./core";
+import { api, calm, useApp, useMedia, Dialog, Empty, titles } from "./core";
 import { Portrait } from "./Archive";
 import { ownText, paragraphs } from "./library";
 import {
@@ -426,8 +426,21 @@ export default function Board() {
           } as CSSProperties
         }
         onKeyDown={(e) => {
-          if (e.key !== "Enter" || e.target !== e.currentTarget) return;
+          if (
+            e.target !== e.currentTarget ||
+            (e.key !== "Enter" && e.key !== " ")
+          )
+            return;
+          e.preventDefault();
           select(selected === i.key ? "" : i.key);
+        }}
+        onClick={(e) => {
+          if (
+            listed &&
+            i.kind !== "question" &&
+            !(e.target as Element).closest("button, a")
+          )
+            select(selected === i.key ? "" : i.key);
         }}
       >
         {body(i)}
@@ -435,6 +448,84 @@ export default function Board() {
       </article>
     );
   };
+  const evidence = active && active.kind !== "question" && (
+    <aside
+      className="evidence"
+      key={active.key}
+      onPointerDown={(e) => e.stopPropagation()}
+    >
+      {!listed && (
+        <button
+          className="close icon"
+          aria-label="Закрыть улику"
+          onClick={() => select("")}
+        >
+          <X />
+        </button>
+      )}
+      <small>
+        {labels[active.kind]}
+        {active.at ? " · глава " + active.at : ""}
+      </small>
+      {active.record ? (
+        <h3>{called(active.record)}</h3>
+      ) : (
+        <p className="evidenceText">{active.text}</p>
+      )}
+      {active.record && (
+        <p>
+          {active.record.fields["Кратко"] || active.record.fields["Описание"]}
+        </p>
+      )}
+      {related && related.size > 2 && (
+        <div className="alongside">
+          <small>Связано нитью</small>
+          {[...related]
+            .filter((k) => k !== selected && k !== "question")
+            .map((k) => items.find((i) => i.key === k)!)
+            .map((i) => (
+              <button key={i.key} onClick={() => select(i.key)}>
+                {i.record
+                  ? called(i.record)
+                  : labels[i.kind] + (i.at ? " · гл. " + i.at : "")}
+              </button>
+            ))}
+        </div>
+      )}
+      <div className="row">
+        {active.at && (
+          <button className="line" onClick={() => void passageOf(active)}>
+            <BookOpen />К абзацу
+          </button>
+        )}
+        {active.record && (
+          <button className="line" onClick={() => open(active.record)}>
+            <FolderOpen />
+            Открыть досье
+          </button>
+        )}
+        {active.kind === "theory" && (
+          <button className="line" onClick={() => go("notes")}>
+            <NotebookPen />
+            Все заметки
+          </button>
+        )}
+      </div>
+      {active.record &&
+        other(active.record)
+          .slice(0, 3)
+          .map((c) => (
+            <button
+              key={c.id}
+              className="alsoIn"
+              title={"Другое дело: " + c.name}
+              onClick={() => choose(c.id)}
+            >
+              Ещё в деле: {c.name}
+            </button>
+          ))}
+    </aside>
+  );
   return (
     <main className={"boardRoom" + (listed ? " asList" : "")} ref={room}>
       <div className="boardBar">
@@ -496,7 +587,14 @@ export default function Board() {
         )}
       </div>
       {listed ? (
-        <div className="stringOfNotes">{items.map(card)}</div>
+        <>
+          <div className="stringOfNotes">{items.map(card)}</div>
+          {evidence && (
+            <Dialog look="boardEvidence" close={() => select("")}>
+              {evidence}
+            </Dialog>
+          )}
+        </>
       ) : (
         <div
           ref={frame}
@@ -674,86 +772,7 @@ export default function Board() {
               </button>
             )}
           </div>
-          {active && active.kind !== "question" && (
-            <aside
-              className="evidence"
-              key={active.key}
-              onPointerDown={(e) => e.stopPropagation()}
-            >
-              <button
-                className="close icon"
-                aria-label="Закрыть улику"
-                onClick={() => select("")}
-              >
-                <X />
-              </button>
-              <small>
-                {labels[active.kind]}
-                {active.at ? " · глава " + active.at : ""}
-              </small>
-              {active.record ? (
-                <h3>{called(active.record)}</h3>
-              ) : (
-                <p className="evidenceText">{active.text}</p>
-              )}
-              {active.record && (
-                <p>
-                  {active.record.fields["Кратко"] ||
-                    active.record.fields["Описание"]}
-                </p>
-              )}
-              {related && related.size > 2 && (
-                <div className="alongside">
-                  <small>Связано нитью</small>
-                  {[...related]
-                    .filter((k) => k !== selected && k !== "question")
-                    .map((k) => items.find((i) => i.key === k)!)
-                    .map((i) => (
-                      <button key={i.key} onClick={() => select(i.key)}>
-                        {i.record
-                          ? called(i.record)
-                          : labels[i.kind] + (i.at ? " · гл. " + i.at : "")}
-                      </button>
-                    ))}
-                </div>
-              )}
-              <div className="row">
-                {active.at && (
-                  <button
-                    className="line"
-                    onClick={() => void passageOf(active)}
-                  >
-                    <BookOpen />К абзацу
-                  </button>
-                )}
-                {active.record && (
-                  <button className="line" onClick={() => open(active.record)}>
-                    <FolderOpen />
-                    Открыть досье
-                  </button>
-                )}
-                {active.kind === "theory" && (
-                  <button className="line" onClick={() => go("notes")}>
-                    <NotebookPen />
-                    Все заметки
-                  </button>
-                )}
-              </div>
-              {active.record &&
-                other(active.record)
-                  .slice(0, 3)
-                  .map((c) => (
-                    <button
-                      key={c.id}
-                      className="alsoIn"
-                      title={"Другое дело: " + c.name}
-                      onClick={() => choose(c.id)}
-                    >
-                      Ещё в деле: {c.name}
-                    </button>
-                  ))}
-            </aside>
-          )}
+          {evidence}
         </div>
       )}
     </main>

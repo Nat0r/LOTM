@@ -18,7 +18,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 data = Path(__file__).resolve().parents[1] / "data"
-volume_ranges = {1: (1, 213), 2: (214, 482)}
+volume_ranges = {1: (1, 213), 2: (214, 482), 3: (483, 738)}
 # Greek capitals that look like Cyrillic ones come from a scanned text.
 greek = str.maketrans("ΑΒΕΗΚΜΟΡΤΧοα", "АВЕНКМОРТХоа")
 word = r"(?<![А-Яа-яЁё]){}(?![А-Яа-яЁё])"
@@ -173,6 +173,10 @@ def chapter(section, number, fixes):
                 else:
                     after.append(value.rstrip("↩︎ "))
             continue
+        backlink = p.find("a")
+        if backlink is not None and flat(backlink) == "↑" and flat(p).startswith("↑"):
+            notes.append(flat(p)[1:].strip())
+            continue
         if not flat(p):
             continue
         if flat(p).startswith(("Сообщение от переводчика", "(Прим. переводчика")):
@@ -247,6 +251,9 @@ def main():
             file.close()
             if args.replace:
                 staged.replace(dest)
+            elif os.name == "nt":
+                # Windows rename fails if the destination already exists.
+                staged.rename(dest)
             else:
                 os.link(staged, dest)
         finally:

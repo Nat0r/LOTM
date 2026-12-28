@@ -72,6 +72,16 @@ it("offers published chapters and portraits in HTTPS mode with the personal libr
   expect(fresh.volumes[0]).toMatchObject({ published: true });
   expect(fresh.volumes[0].local).toBeUndefined();
   expect(fresh.volumes[1].published).toBeUndefined();
+  expect(fresh.volumes[2]).toMatchObject({
+    start: 483,
+    end: 738,
+    published: true,
+  });
+  expect(edition(fresh.volumes, 482, false)).toBeUndefined();
+  expect(edition(fresh.volumes, 483, false)?.rows.length).toBeGreaterThan(0);
+  expect(edition(fresh.volumes, 738, false)?.rows.length).toBeGreaterThan(0);
+  expect(edition(fresh.volumes, 739, false)).toBeUndefined();
+  expect(publishedSource(fresh.volumes, 483, false)).toContain("Ranobe Mania");
   expect(edition(fresh.volumes, 213, false)?.title).toBe("Тестовая глава 213");
   expect(publishedSource(fresh.volumes, 1, false)).toBe("Тестовое издание");
   expect(edition(fresh.volumes, 214, false)).toBeUndefined();

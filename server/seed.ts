@@ -293,6 +293,7 @@ import { lore } from "./lore.ts";
 import { pathways } from "./pathways.ts";
 import { bonds } from "./bonds.ts";
 import { second } from "./second.ts";
+import { third } from "./third.ts";
 import { punctual } from "./timing.ts";
 import { catalog } from "./volumes.ts";
 export const initial: Book = {
@@ -305,6 +306,8 @@ export const initial: Book = {
 };
 import { profiles } from "./profiles.ts";
 export const volumeSeed = extendVolume(initial);
-export const seed = punctual(
-  second(bonds(pathways(lore(catalog(mysticPaths(profiles(volumeSeed))))))),
+export const seed = third(
+  punctual(
+    second(bonds(pathways(lore(catalog(mysticPaths(profiles(volumeSeed))))))),
+  ),
 );

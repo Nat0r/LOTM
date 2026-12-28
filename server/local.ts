@@ -1,5 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Request } from "express";
 import { z } from "zod";
 import {
@@ -9,6 +10,7 @@ import {
   type Volume,
   type World,
 } from "../shared/model.ts";
+import { travelerNames } from "./third.ts";
 
 // Public material is installed separately from the reader's own files.
 const publishedDir = process.env.PUBLISHED_CONTENT_DIR || "data/published";
@@ -51,6 +53,10 @@ function watched<T>(file: string, fallback: T): () => T {
 // One file per volume. Its chapters go in order, without their numbers.
 const shelf = new Map<number, () => Edition[]>();
 const editionsForPublication = new Map<number, () => unknown>();
+const travelerPublication = watched<unknown>(
+  fileURLToPath(new URL("./editions/volume-3.json", import.meta.url)),
+  null,
+);
 const chapterFormat = z
   .object({
     title: z.string().min(1).max(400),
@@ -86,7 +92,9 @@ function publication({ volume, start, end }: Volume) {
       volume,
       watched<unknown>(join(publishedDir, "volume-" + volume + ".json"), null),
     );
-  const file = editionsForPublication.get(volume)!();
+  const file =
+    editionsForPublication.get(volume)!() ??
+    (volume === 3 ? travelerPublication() : null);
   if (!file || typeof file !== "object") return;
   if (!validatedPublications.has(file)) {
     const parsed = publicationFormat.safeParse(file);
@@ -250,12 +258,14 @@ export function localWorld(w: World, personal = true) {
     if (personal && personalEditions(v).length) v.local = true;
     if (publication(v)) v.published = true;
   }
-  const texts = w.volumes.some((v) => v.local || v.published);
+  const texts = w.volumes.some(
+    (v) => v.start <= w.limit && (v.local || v.published),
+  );
   const gallery = personal && localOnly ? pictures() : {};
   const shared = publicPictures();
   const bundled = bundledPictures();
   for (const r of w.records) {
-    if (texts && aliases[r.id])
+    if (texts && (aliases[r.id] || travelerNames.has(r.id)))
       r.mention = named(r.id)
         .filter(([from]) => from <= w.limit)
         .map(([from, alias]) => [from, inflected(alias)]);
@@ -295,7 +305,9 @@ export function localWorld(w: World, personal = true) {
 type Alias = string | [from: number, alias: string][];
 const named = (id: string): [from: number, alias: string][] => {
   const alias = aliases[id];
-  return typeof alias === "string" ? [[1, alias]] : (alias ?? []);
+  const existing: [number, string][] =
+    typeof alias === "string" ? [[1, alias]] : (alias ?? []);
+  return [...existing, ...(travelerNames.get(id) ?? [])];
 };
 const aliases: Record<string, Alias> = {
   a1: [

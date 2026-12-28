@@ -10,6 +10,7 @@ import {
   steps,
   uncharted,
   verdict,
+  voyageLeg,
 } from "../shared/model";
 describe("Spoiler Engine", () => {
   it("starts entirely closed", () => {
@@ -104,6 +105,7 @@ describe("Spoiler Engine", () => {
 it("keeps the production output free of seed names and server files", async () => {
   const fs = await import("node:fs");
   if (!fs.existsSync("dist/index.html")) return;
+  const interfaceLabels = new Set(["Название", "Предположение"]);
   for (const item of fs.readdirSync("dist", {
     recursive: true,
     encoding: "utf8",
@@ -112,9 +114,17 @@ it("keeps the production output free of seed names and server files", async () =
     const text = fs.readFileSync("dist/" + item, "utf8");
     // Whole words only: a short name may be a part of an ordinary one.
     for (const e of seed.entries)
-      if (text.includes(e.name))
+      if (
+        text.includes(e.name) &&
+        !(e.kind === "events" && interfaceLabels.has(e.name))
+      )
         expect(text).not.toMatch(
-          new RegExp("(?<![а-яё])" + e.name + "(?![а-яё])", "i"),
+          new RegExp(
+            "(?<![а-яё])" +
+              e.name.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&") +
+              "(?![а-яё])",
+            "i",
+          ),
         );
   }
 });
@@ -391,11 +401,13 @@ it("opens the next volume without touching the first one", () => {
   ]);
   expect(catalog(next, [213, 5, 3])).toEqual(next);
   expect(catalog(seed)).toEqual(seed);
-  expect(ranges(seed.chapters).map((v) => v.end)).toEqual([213, 482]);
+  expect(ranges(seed.chapters).map((v) => v.end)).toEqual([213, 482, 738]);
 });
 
 it("adds volume II once and keeps local edits", () => {
-  const scenes = seed.entries.filter((e) => e.kind === "events" && e.at > 213);
+  const scenes = seed.entries.filter(
+    (e) => e.kind === "events" && e.at > 213 && e.at <= 482,
+  );
   expect(scenes.map((e) => e.at)).toEqual(
     Array.from({ length: 269 }, (_, i) => 214 + i),
   );
@@ -425,6 +437,49 @@ it("adds volume II once and keeps local edits", () => {
   short.chapters = short.chapters.slice(0, 213);
   short.entries = [];
   expect(second(short).entries).toEqual([]);
+});
+
+it("updates the third-volume catalog without exposing subsequent stops", async () => {
+  const { third } = await import("../server/third");
+  const old = structuredClone(seed);
+  old.chapters = old.chapters.slice(0, 482);
+  old.entries = old.entries.filter((entry) => entry.at <= 482);
+  for (const entry of old.entries) {
+    entry.facts = entry.facts.filter((fact) => fact.at <= 482);
+    entry.links = entry.links.filter((link) => link.at <= 482);
+  }
+  const edited = old.entries.find((entry) => entry.id === "b27")!;
+  edited.name = "Моя подпись на карте";
+  const next = schema.parse(third(catalog(old)));
+  expect(next.chapters.slice(0, 482)).toEqual(old.chapters);
+  expect(next.entries.find((entry) => entry.id === edited.id)?.name).toBe(
+    edited.name,
+  );
+  expect(third(next)).toEqual(next);
+  expect(
+    next.entries
+      .filter((e) => e.kind === "events" && e.at >= 483)
+      .map((e) => e.at),
+  ).toEqual(Array.from({ length: 256 }, (_, i) => 483 + i));
+
+  const routes = (at: number) =>
+    project(next, at).records.flatMap((r) =>
+      r.links
+        .filter((link) => link.label === voyageLeg)
+        .map((link) => [r.id, link.to, link.at]),
+    );
+  expect(
+    project(next, 482).records.find((r) => r.id === "a1")?.fields["Псевдоним"],
+  ).not.toBe("Герман Воробей");
+  expect(
+    project(next, 483).records.find((r) => r.id === "a1")?.fields["Псевдоним"],
+  ).toBe("Герман Воробей");
+  expect(routes(496)).toEqual([]);
+  expect(routes(497)).toEqual([["b36", "b44", 497]]);
+  expect(routes(504)).not.toContainEqual(["b44", "b45", 505]);
+  expect(routes(505)).toContainEqual(["b44", "b45", 505]);
+  expect(routes(516)).not.toContainEqual(["b46", "b27", 517]);
+  expect(routes(517)).toContainEqual(["b46", "b27", 517]);
 });
 it("keeps the secrets of volume II until their chapters", () => {
   const text = (n: number) => JSON.stringify(project(seed, n));

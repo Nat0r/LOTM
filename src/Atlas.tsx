@@ -8,9 +8,10 @@ import {
   Minimize2,
   Focus,
   Compass,
+  Route,
 } from "lucide-react";
 import { calm, motionOf, useApp, Fog, fullscreen } from "./core";
-import { radius, uncharted, type RecordView } from "../shared/model";
+import { radius, uncharted, voyageLeg, type RecordView } from "../shared/model";
 type Place = RecordView & { marker: { x: number; y: number } };
 const point = (r: Place): L.LatLngTuple => [
   (1 - r.marker.y) * 1024,
@@ -75,13 +76,14 @@ function cover(places: Place[], lite: boolean, animate: boolean) {
   });
 }
 export default function Atlas() {
-  const { w, u, open, modal } = useApp();
+  const { w, u, open, modal, read } = useApp();
   const container = useRef<HTMLDivElement>(null),
     leaf = useRef<L.Map | null>(null);
   const lastLevel = useRef(-1);
   const [q, query] = useState(""),
     [index, list] = useState(false),
     [layers, panel] = useState(false),
+    [itinerary, showItinerary] = useState(false),
     [types, set] = useState<string[]>([]),
     [routes, toggle] = useState(true),
     [wide, focus] = useState(false);
@@ -89,6 +91,21 @@ export default function Atlas() {
     (e): e is Place => e.kind === "map" && !!e.marker,
   );
   const visible = places.filter((r) => !types.includes(r.fields["Тип"]));
+  const mapped = new Map(
+    visible.filter((r) => !uncharted(r)).map((r) => [r.id, r]),
+  );
+  const locations = w.records.filter((r) => r.kind === "map");
+  const byId = new Map(locations.map((r) => [r.id, r]));
+  const legs = locations
+    .flatMap((from) =>
+      from.links.flatMap((link) => {
+        const to = byId.get(link.to);
+        return link.label === voyageLeg && to
+          ? [{ at: link.at, from, to }]
+          : [];
+      }),
+    )
+    .sort((a, b) => a.at - b.at);
   const options = [
     ...new Set(places.map((p) => p.fields["Тип"]).filter(Boolean)),
   ];
@@ -167,7 +184,8 @@ export default function Atlas() {
 
     const pins: { r: Place; caption: HTMLSpanElement; marker: L.Marker }[] = [];
     if (places.length) {
-      if (lastLevel.current !== w.limit) reset();
+      // Move from the fog to the first known places once. Later updates leave the viewport alone.
+      if (lastLevel.current === 0) reset();
       L.imageOverlay(
         custom?.image?.src || "/api/plate?at=" + w.limit,
         bounds,
@@ -176,29 +194,21 @@ export default function Atlas() {
         group,
       );
       if (routes) {
-        for (const person of w.records.filter((r) => r.kind === "people")) {
-          const path = visible
-            .filter(
-              (r) =>
-                r.fields["Знакомство"] === "Посещено" &&
-                r.links.some(
-                  (l) =>
-                    l.to === person.id &&
-                    ["Житель", "Посетитель"].includes(l.label),
-                ),
-            )
-            .sort((a, b) => a.at - b.at);
-          if (path.length > 1)
-            L.polyline(path.map(point), {
+        for (const { from, to, at } of legs) {
+          const a = mapped.get(from.id),
+            b = mapped.get(to.id);
+          if (a && b)
+            L.polyline([point(a), point(b)], {
               color: "#762c25",
               dashArray: "6 6",
               weight: 3,
             })
               .bindTooltip(
                 Object.assign(document.createElement("span"), {
-                  textContent: person.name,
+                  textContent: `${from.name} → ${to.name} · глава ${at}`,
                 }),
               )
+              .on("click", () => read(at, 0))
               .addTo(group);
         }
       }
@@ -300,6 +310,7 @@ export default function Atlas() {
           list(false);
           query("");
           panel(false);
+          showItinerary(false);
         }}
       />
       {places.length > 0 && (
@@ -333,6 +344,7 @@ export default function Atlas() {
               onFocus={() => {
                 list(true);
                 panel(false);
+                showItinerary(false);
               }}
               onKeyDown={(e) => {
                 if (e.key === "Escape") {
@@ -374,10 +386,25 @@ export default function Atlas() {
             panel(!layers);
             list(false);
             query("");
+            showItinerary(false);
           }}
         >
           <Layers />
         </button>
+        {legs.length > 0 && (
+          <button
+            aria-label="Маршрут путешествия"
+            aria-expanded={itinerary}
+            onClick={() => {
+              showItinerary(!itinerary);
+              list(false);
+              query("");
+              panel(false);
+            }}
+          >
+            <Route />
+          </button>
+        )}
         <button aria-label="Вся карта" onClick={reset}>
           <Focus />
         </button>
@@ -416,6 +443,25 @@ export default function Atlas() {
               />
               Маршруты
             </label>
+          </section>
+        )}
+        {itinerary && legs.length > 0 && (
+          <section className="itinerary" aria-label="Маршрут путешествия">
+            <h2>Пройденный маршрут</h2>
+            <ol>
+              {legs.map(({ from, to, at }) => (
+                <li key={`${at}:${from.id}:${to.id}`}>
+                  <div className="stops">
+                    <button onClick={() => open(from)}>{from.name}</button>
+                    <span aria-hidden="true">→</span>
+                    <button onClick={() => open(to)}>{to.name}</button>
+                  </div>
+                  <button className="legChapter" onClick={() => read(at, 0)}>
+                    Глава {at}
+                  </button>
+                </li>
+              ))}
+            </ol>
           </section>
         )}
       </div>
