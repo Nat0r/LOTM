@@ -64,7 +64,7 @@ export function readBackup(raw: string, current: User, last: number): User {
       ),
     ),
     theme: oneOf(u.theme, ["dark", "paper", "light"], current.theme),
-    motion: oneOf(u.motion, ["full", "still", "lite"], current.motion),
+    motion: oneOf(u.motion, ["auto", "full", "still", "lite"], current.motion),
     size: within(u.size, 15, 32, current.size),
     line: within(u.line, 1.25, 2.4, current.line),
     width: within(u.width, 480, 1000, current.width),

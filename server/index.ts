@@ -10,6 +10,7 @@ import {
   onDevice,
   matches,
   edition,
+  rowsOf,
   crest,
   pictured,
   portrait,
@@ -18,6 +19,7 @@ import {
 } from "./local.ts";
 import { fortune } from "./fortune.ts";
 import { ranges } from "./volumes.ts";
+import { passage } from "../shared/passage.ts";
 const app = express();
 app.disable("x-powered-by");
 app.use((req, res, next) => {
@@ -93,6 +95,24 @@ app.post("/api/matches", (req, res) => {
   const r = records.find((e) => e.id === req.body.id);
   res.json(r ? matches(volumes, r, limit, personal) : {});
 });
+// The paragraph behind a clue. Only a clue the reader already sees can be asked about.
+app.post("/api/passage", (req, res) => {
+  const { id, at, property } = z
+    .object({
+      id: z.string().max(60),
+      at: z.number(),
+      property: z.string().max(60),
+    })
+    .parse(req.body);
+  const limit = maximum(res.locals.guest),
+    personal = onDevice(req);
+  if (chapter(at) > limit) return res.json({});
+  const fact = localWorld(project(book, limit), personal)
+    .records.find((e) => e.id === id)
+    ?.history.find((f) => f.at === at && f.property === property);
+  const text = fact && edition(ranges(book.chapters), at, personal);
+  res.json(text ? { line: passage(fact.value, rowsOf(text)) } : {});
+});
 app.post("/api/search", (req, res) => {
   const { q, at } = z
     .object({ q: z.string().trim().min(2).max(80), at: z.number() })
@@ -151,7 +171,18 @@ app.post("/api/read", (req, res) => {
   });
 });
 app.use("/api", (_, res) => res.sendStatus(404));
-app.use(express.static("dist", { dotfiles: "deny" }));
+app.use(
+  express.static("dist", {
+    dotfiles: "deny",
+    // Built files carry a hash in their names, pictures of the site rarely change.
+    setHeaders(res, file) {
+      if (/[\\/]assets[\\/]/.test(file))
+        res.set("Cache-Control", "public, max-age=31536000, immutable");
+      else if (/\.(webp|svg|jpg)$/.test(file))
+        res.set("Cache-Control", "public, max-age=604800");
+    },
+  }),
+);
 app.use(((err, req, res, next) => {
   const status =
     err instanceof z.ZodError

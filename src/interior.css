@@ -3,7 +3,7 @@ body:has(dialog[open]) {
 }
 .reader,
 .atlas {
-  height: calc(100dvh - var(--top));
+  height: calc(100dvh - var(--top) - var(--dock, 0px));
   display: flex;
   flex-direction: column;
   position: relative;
@@ -163,13 +163,27 @@ article .eyebrow,
 .entry {
   display: flex;
   border: 1px solid var(--border);
-  background: linear-gradient(125deg, #22292b, #151a1c);
+  background: linear-gradient(140deg, #242a2b, #14181a 70%);
+  box-shadow:
+    inset 0 0 0 4px #14181a,
+    inset 0 0 0 5px #bfa67524,
+    0 10px 22px #0003;
   position: relative;
   animation: appear 0.55s;
   min-width: 0;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s;
 }
-.entry:hover {
-  border-color: #b0925c;
+.entry:hover,
+.entry:focus-within {
+  border-color: #c5a266;
+  box-shadow:
+    inset 0 0 0 4px #14181a,
+    inset 0 0 0 5px #c5a26661,
+    0 16px 34px #0007,
+    0 0 26px #d8b77c1c;
 }
 .entryLink {
   width: 100%;
@@ -257,6 +271,7 @@ article .eyebrow,
   margin-left: 9px;
 }
 .timeline .entry {
+  box-shadow: none;
   margin-left: 25px;
   border: 0;
   border-bottom: 1px solid var(--border);
@@ -363,7 +378,7 @@ summary {
 }
 .obscure {
   padding: 28px;
-  background: url("/mist.svg") center/cover;
+  background: url("/textures/mist.webp") center/cover;
   text-align: center;
 }
 .map {
@@ -495,7 +510,7 @@ summary {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: url("/mist.svg") center/cover;
+  background: url("/textures/mist.webp") center/cover;
   animation: disperse 1.5s ease-out forwards;
   opacity: 0;
 }
@@ -509,6 +524,216 @@ summary {
     transform: translateY(-28px);
   }
 }
+/* What is still closed. It says that something is there, never what or how much. */
+.fogEnd {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  margin-top: 34px;
+  overflow: hidden;
+  font: italic 400 18px/1.5 var(--body);
+  text-align: center;
+  color: #d5dad6;
+  mask-image: linear-gradient(transparent, #000 30% 72%, transparent);
+}
+.fogEnd:before,
+.fogEnd:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 -20%;
+  background: url("/textures/haze.webp") center/100% 160%;
+  opacity: 0.42;
+  animation: roll 40s ease-in-out infinite alternate;
+}
+.fogEnd:after {
+  background-image: url("/textures/mist.webp");
+  opacity: 0.26;
+  animation: drift 58s ease-in-out infinite alternate-reverse;
+}
+/* Mysteries are folders of a police archive. */
+.shelves.mystery {
+  gap: 34px 22px;
+  padding-top: 14px;
+}
+.shelf.mystery {
+  background:
+    linear-gradient(150deg, #37302591, #1c1813 70%),
+    url("/textures/paper.webp") #2c251a;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    inset 0 0 40px #0006,
+    0 12px 24px #0005;
+}
+.shelf.mystery:before {
+  content: "Дело";
+  position: absolute;
+  left: 22px;
+  bottom: 100%;
+  padding: 3px 26px 2px 15px;
+  font: 600 14px/1.3 var(--title);
+  letter-spacing: 0.08em;
+  color: #cbb58b;
+  background: #2f281e;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 100%, 0 100%);
+}
+.shelf.mystery:hover,
+.shelf.mystery:focus-within {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 40px #0004,
+    0 20px 34px #0008;
+}
+/* A cabinet of curiosities: light from above and an engraved plate. */
+.shelf.items .portrait {
+  background: radial-gradient(ellipse 70% 90% at 50% 0, #6a5b43, #17191a 72%);
+}
+.shelf.items .shelfCopy {
+  position: relative;
+}
+.shelf.items .shelfCopy:before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 74px;
+  height: 9px;
+  translate: -50%;
+  background: linear-gradient(#d9b87c, #7a5a2e);
+  border: 1px solid #2a1e10;
+  box-shadow: 0 2px 6px #0009;
+}
+.shelf.items.plain .shelfCopy:before {
+  display: none;
+}
+.shelf.groups .portrait {
+  filter: drop-shadow(0 0 16px #d8b77c33);
+}
+/* Leaves of an old chronicle. */
+.shelf.history {
+  background:
+    linear-gradient(120deg, #2a2317e8, #171310f2),
+    url("/textures/paper.webp") #8d774e;
+}
+.shelf.history .portrait img {
+  filter: sepia(0.35);
+}
+.era h2 {
+  letter-spacing: 0.02em;
+}
+/* The road of the chronology is a worn brass rail. */
+.timeline {
+  border-left: 0;
+  background: linear-gradient(#c9a566, #6c5230 60%, #6c523033) 0 0/2px 100%
+    no-repeat;
+}
+.timeline .entry:before {
+  box-shadow: 0 0 0 4px var(--ink);
+  transition: box-shadow 0.25s;
+}
+.timeline .entry:hover:before {
+  box-shadow:
+    0 0 0 4px var(--ink),
+    0 0 16px 3px #ffcf7d8c;
+}
+.timeline .entry:hover {
+  background: linear-gradient(90deg, #d8b77c12, transparent 80%);
+}
+/* The diary: ruled paper and the hand of its owner. */
+.note {
+  margin: 22px 0;
+  padding: 20px 26px 22px 62px;
+  border: 0;
+  color: #7a2716;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 45px,
+      #a8382c73 45px 46px,
+      transparent 46px
+    ),
+    repeating-linear-gradient(transparent 0 33px, #6d7f8c3b 33px 34px),
+    linear-gradient(#f3e6c5b3, #ecdcb4b3),
+    url("/textures/paper.webp") #f1e1bb;
+  background-blend-mode: normal, normal, normal, multiply;
+  box-shadow:
+    0 14px 28px #0007,
+    inset 0 0 40px #9a6d2f38;
+}
+.note p,
+.dossier .quote {
+  margin: 8px 0 0;
+  font: 23px/34px var(--hand);
+}
+.note p {
+  color: #2f2a3a;
+}
+.note button:hover {
+  color: #c1301f;
+}
+.dossier .quote {
+  padding: 12px 18px;
+  color: #e9d7ae;
+  border-left: 2px solid #a3221f;
+  background: #ffffff08;
+}
+.search:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px #d8b77c1f;
+}
+.search input:focus-visible {
+  outline: 0;
+}
+/* The chart lies in a dark frame. */
+.atlas:after {
+  content: "";
+  position: absolute;
+  z-index: 430;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px #0a0c0d,
+    inset 0 0 0 6px #14181ad9,
+    inset 0 0 0 7px #a98a5566,
+    inset 0 0 120px #05080a9e;
+}
+.cartography > button:hover,
+.cartography section button:hover {
+  color: #ffe3ab;
+  background: #1b2123;
+}
+/* How much of the chapter is behind. */
+.reader {
+  --page: #14191b;
+}
+.reader.dark {
+  background:
+    radial-gradient(ellipse 720px 60% at 50% 0, #22282a, transparent), #14191b;
+}
+.reader.paper {
+  background:
+    linear-gradient(90deg, #6b451a33, transparent 9% 91%, #6b451a33),
+    url("/textures/paper.webp") #efe0bd;
+  background-blend-mode: normal, multiply;
+}
+.toolbar {
+  position: relative;
+}
+.toolbar:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  transform: scaleX(var(--scrolled, 0));
+  transform-origin: 0 0;
+  background: linear-gradient(90deg, #7c5a2c, #f0d596);
+}
+
 @media (max-width: 650px) {
   .map .placeLabel.leaflet-tooltip {
     font-size: 16px;
@@ -587,17 +812,61 @@ summary {
   .app {
     --bar: 72px;
   }
-  nav {
+  header nav {
     display: none;
+  }
+  /* Bottom navigation */
+  .app:not(.readerPage) {
+    --dock: calc(60px + env(safe-area-inset-bottom));
+    padding-bottom: var(--dock);
+  }
+  .dock {
+    position: fixed;
+    z-index: 60;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    height: var(--dock);
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: linear-gradient(#171b1df7, #0b0e10);
+    border-top: 1px solid #8f714694;
+    box-shadow:
+      inset 0 3px 0 #0a0c0d,
+      inset 0 4px 0 #8f714638,
+      0 -8px 24px #0008;
+  }
+  .dock button {
+    flex-direction: column;
+    gap: 3px;
+    height: 60px;
+    padding: 5px 0 0;
+    font-size: 11px;
+    letter-spacing: 0;
+    color: #b9b8af;
+  }
+  .dock svg.lucide {
+    width: 21px;
+    height: 21px;
+  }
+  .dock .active:after {
+    bottom: auto;
+    top: -1px;
+    width: 60%;
+  }
+  .dock .active:before {
+    bottom: auto;
+    top: -3px;
+  }
+  .promise strong {
+    font-size: 19px;
   }
   .mobile {
     display: inline-flex;
   }
   .actions b {
     display: none;
-  }
-  .home:before {
-    background-size: cover;
   }
   .home:after {
     background:
@@ -624,10 +893,7 @@ summary {
     --bar: 65px;
   }
   .home {
-    min-height: max(615px, calc(100svh - var(--top)));
-  }
-  .backdrop img {
-    object-fit: cover;
+    min-height: max(560px, calc(100svh - var(--top) - var(--dock, 0px)));
   }
   .home:after {
     background: linear-gradient(
@@ -664,7 +930,7 @@ summary {
     height: 20px;
   }
   .portal {
-    padding: clamp(39px, 8svh, 95px) 15px 176px;
+    padding: clamp(24px, 5svh, 70px) 15px 128px;
   }
   .portal h1 {
     font-size: clamp(44px, min(13vw, 7.2svh), 69px);
@@ -687,12 +953,52 @@ summary {
   }
   .portal p {
     font-size: 15px;
-    line-height: 1.6;
-    max-width: 355px;
-    margin: 24px 0;
+    line-height: 1.55;
+    max-width: 340px;
+    margin: 10px auto 20px;
   }
-  .portal p br:not(.keep) {
+  .slogan {
+    margin-top: 14px;
+    font-size: 18px;
+  }
+  .voyage p {
+    margin-bottom: 12px;
+  }
+  /* The promises become a short list, nothing has to be scrolled sideways. */
+  .promise {
+    grid-template-columns: 1fr;
+    width: min(340px, 88vw);
+    margin-top: 20px;
+    text-align: left;
+    background: linear-gradient(90deg, #0b0e10b8, #0b0e1070, transparent);
+  }
+  .promise li {
+    grid-template-columns: 22px 1fr;
+    justify-items: start;
+    gap: 0 14px;
+    padding: 9px 14px;
+  }
+  .promise li + li {
+    border: 0;
+    border-top: 1px solid #bfa67536;
+  }
+  .promise svg.lucide {
+    grid-row: 1 / 3;
+    align-self: center;
+    margin: 0;
+  }
+  .promise strong {
+    font-size: 18px;
+  }
+  .promise span {
+    font-size: 12px;
+  }
+  .welcome .foot {
     display: none;
+  }
+  .epigraph {
+    font-size: 15px;
+    margin-top: 4px;
   }
   .portal p br:after {
     content: " ";
@@ -794,7 +1100,7 @@ summary {
     font-size: 12px;
   }
   .toast {
-    top: calc(var(--top) + 66px);
+    top: calc(var(--top) + 14px);
     bottom: auto;
     right: 5vw;
   }

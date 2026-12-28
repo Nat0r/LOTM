@@ -158,7 +158,8 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
     [spot, peek] = useState<Spot>();
   const find = useFinder(n);
   const hide = useCallback(() => peek(undefined), []);
-  const scroller = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null),
+    swipe = useRef<{ x: number; y: number; at: number }>(null);
   const range = rangeOf(w.volumes, n)!,
     vol = range.volume;
   const edition = !file ? chapter?.edition : undefined;
@@ -209,9 +210,21 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
       if (mark) mark.scrollIntoView({ block: "center" });
       else el.scrollTop = Number(localStorage.getItem(posKey) || 0);
     });
-    const save = () =>
-      localStorage.setItem(posKey, String(Math.round(el.scrollTop)));
-    el.addEventListener("scroll", save);
+    const bar = el.parentElement!;
+    let waiting = 0;
+    const save = () => {
+      waiting ||= requestAnimationFrame(() => {
+        waiting = 0;
+        localStorage.setItem(posKey, String(Math.round(el.scrollTop)));
+        const way = el.scrollHeight - el.clientHeight;
+        bar.style.setProperty(
+          "--scrolled",
+          way > 0 ? (el.scrollTop / way).toFixed(4) : "0",
+        );
+      });
+    };
+    save();
+    el.addEventListener("scroll", save, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       el.removeEventListener("scroll", save);
@@ -361,7 +374,36 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
           {wide ? <Minimize2 /> : <Maximize2 />}
         </button>
       </div>
-      <div ref={scroller} className="scroll" tabIndex={0}>
+      <div
+        ref={scroller}
+        className="scroll"
+        tabIndex={0}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          // The edges belong to the gestures of the phone itself.
+          swipe.current =
+            e.touches.length === 1 &&
+            t.clientX > 28 &&
+            t.clientX < innerWidth - 28
+              ? { x: t.clientX, y: t.clientY, at: e.timeStamp }
+              : null;
+        }}
+        onTouchEnd={(e) => {
+          const from = swipe.current,
+            t = e.changedTouches[0];
+          swipe.current = null;
+          if (!from || getSelection()?.toString()) return;
+          const dx = t.clientX - from.x;
+          if (
+            Math.abs(dx) < 110 ||
+            Math.abs(t.clientY - from.y) > 45 ||
+            e.timeStamp - from.at > 550
+          )
+            return;
+          if (dx > 0) previous();
+          else next();
+        }}
+      >
         <article style={{ maxWidth: u.width }}>
           <div className="eyebrow">
             {"Том " + roman(vol) + (edition ? " · Глава " + n : "")}
@@ -591,8 +633,8 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
             Карточки по нажатию на имя в тексте
           </label>
           <p>
-            Клавиши ← и → листают главы и ничего не отмечают. Кнопка «Следующая
-            глава» отмечает текущую прочитанной.
+            Клавиши ← и → и быстрый жест в сторону листают главы и ничего не
+            отмечают. Кнопка «Следующая глава» отмечает текущую прочитанной.
           </p>
         </Dialog>
       )}

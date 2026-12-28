@@ -14,6 +14,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
+    "@fontsource/bad-script": "^6.0.1",
     "@fontsource/cormorant-garamond": "^6.0.1",
     "@fontsource/manrope": "^6.0.0",
     "@fontsource/pt-serif": "^6.0.0",
@@ -22,8 +23,8 @@
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zod": "^4.6.7",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

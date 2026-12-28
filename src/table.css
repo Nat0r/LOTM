@@ -2,18 +2,18 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: calc(100dvh - var(--top));
+  min-height: calc(100dvh - var(--top) - var(--dock, 0px));
   background:
-    radial-gradient(ellipse 48% 38% at 50% 30%, #8f9a9c59, transparent),
-    radial-gradient(ellipse 90% 60% at 50% 100%, #77838642, transparent),
-    linear-gradient(#1b2226, #2a3236 46%, #14191b);
+    radial-gradient(ellipse 44% 42% at 50% 16%, #a3aeac52, transparent),
+    radial-gradient(ellipse 90% 60% at 50% 100%, #5c676a3d, transparent),
+    linear-gradient(#171d20, #242b2e 46%, #0f1315);
 }
 .castle:before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url("/mist.svg") center/cover;
+  background: url("/textures/mist.webp") center/cover;
   opacity: 0.5;
 }
 .mist {
@@ -47,7 +47,11 @@
 }
 .hall {
   position: relative;
-  width: min(1240px, 100vw, (100dvh - var(--top) - 236px) * 1.55);
+  width: min(
+    1240px,
+    100vw,
+    (100dvh - var(--top) - var(--dock, 0px) - 300px) * 1.55
+  );
   min-width: min(860px, 100vw);
   margin: 0 auto;
 }
@@ -63,70 +67,129 @@
   opacity: 0.85;
   mask-image: linear-gradient(transparent, #000 30%);
 }
+.hall > .heavens {
+  z-index: 1;
+}
+.hall > .nearest {
+  z-index: 4;
+  pointer-events: none;
+}
+.oculus {
+  fill: url(#oculus);
+}
 .dome path {
   fill: none;
-  stroke: #b9c3c4;
-  stroke-opacity: 0.24;
-  stroke-width: 2;
+  stroke: #9da8a7;
+  stroke-opacity: 0.22;
 }
-.pillar rect {
+.shaftStone,
+.capital {
   fill: url(#stone);
 }
-.top {
-  fill: url(#bronze);
-  stroke: #d2ae70;
-  stroke-width: 1.6;
+.capital {
+  stroke: #aab3b0;
+  stroke-opacity: 0.32;
 }
-.edge {
-  fill: #37291a;
-  stroke: #8b6d42;
-}
-.groove {
+.flute {
   fill: none;
-  stroke: #e1c184;
-  stroke-opacity: 0.4;
+  stroke: #12171a;
+  stroke-opacity: 0.55;
 }
-.seal * {
+.lightfall {
+  fill: url(#beam);
+  opacity: 0.42;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+/* Ancient bronze: a massive slab with a worn bright edge. */
+.lip {
+  fill: url(#lip);
+}
+.lipCarving path {
   fill: none;
-  stroke: #ecd19a;
-  stroke-opacity: 0.36;
-  stroke-width: 2.4;
+  stroke: #0e0a07;
+  stroke-opacity: 0.7;
+  stroke-width: 2;
+}
+.cut,
+.burr {
+  fill: none;
+  stroke: #0d0906;
+  stroke-opacity: 0.72;
+  stroke-width: 2.6;
+}
+.burr {
+  stroke: #e9c78a;
+  stroke-opacity: 0.3;
+  stroke-width: 1.1;
+}
+.bevel {
+  fill: none;
+  stroke: #c69c5d;
+  stroke-opacity: 0.55;
+  stroke-width: 2.2;
+}
+.chair .shade {
+  fill: #000;
+  opacity: 0.42;
+}
+.chair .flank {
+  fill: #0a0807;
+  stroke: #241b16;
 }
 .chair .shape {
   fill: url(#wood);
-  stroke: #57453a;
-  stroke-width: 1.2;
+  stroke: #6b5340;
+  stroke-width: 1;
 }
 .chair .rim {
-  fill: #0f0d0f;
-  stroke: #7d6248;
-  stroke-opacity: 0.75;
+  fill: url(#cloth);
+  stroke: #90704a;
+  stroke-opacity: 0.6;
+  stroke-width: 0.9;
 }
-.stars {
-  color: #a83a3a;
-  opacity: 0.6;
+.chair .carving {
+  fill: none;
+  stroke: #b08a58;
+  stroke-opacity: 0.24;
+  stroke-width: 0.8;
 }
-.stars circle {
+.chair .boss {
+  fill: #a88452;
+}
+/* An empty chair shows almost nothing, a taken one glows with its own stars. */
+.heavens {
+  color: #8d4038;
+  opacity: 0.95;
+}
+.heavens circle {
   fill: currentColor;
+  opacity: 0.5;
 }
-.stars polyline {
+.heavens .halo {
+  opacity: 0;
+}
+.heavens polyline {
   fill: none;
   stroke: currentColor;
-  stroke-width: 0.8;
-  stroke-opacity: 0.6;
+  stroke-width: 0.7;
+  stroke-opacity: 0.32;
 }
-.taken .shape {
-  stroke: #d65a50;
+.heavens .taken {
+  color: #f0907c;
 }
-.taken .stars {
-  color: #ff6a5c;
+.heavens .taken > g {
+  animation: pulse 5.5s ease-in-out infinite alternate;
+}
+.heavens .taken circle {
   opacity: 1;
-  filter: drop-shadow(0 0 4px #ff4a3e);
-  animation: pulse 4s ease-in-out infinite alternate;
+}
+.heavens .taken .halo {
+  opacity: 0.2;
 }
 @keyframes pulse {
   from {
-    opacity: 0.6;
+    opacity: 0.5;
   }
 }
 .member {
@@ -140,12 +203,28 @@
   display: block;
   transition: transform 0.3s;
 }
+/* Moonlit fog around the guest instead of a drawn circle. */
+.member .figure:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -34%;
+  border-radius: 50%;
+  background: radial-gradient(
+    #e7dcc0b3 34%,
+    #b9c3bf5c 50%,
+    #93a09d24 62%,
+    transparent 71%
+  );
+  opacity: 0.55;
+  transition:
+    opacity 0.45s,
+    transform 0.45s;
+}
 .member .portrait {
   aspect-ratio: 1;
   border-radius: 50%;
-  outline: 1px solid #e1766b;
-  outline-offset: 3px;
-  box-shadow: 0 0 34px #d8473d85;
+  mask-image: radial-gradient(closest-side, #000 84%, transparent 99%);
 }
 .member .portrait img {
   filter: grayscale(0.45) brightness(0.88);
@@ -155,7 +234,7 @@
 .member .portrait:after {
   background:
     linear-gradient(transparent 30%, #aab4b5d9 118%),
-    url("/mist.svg") center/260%;
+    url("/textures/mist.webp") center/260%;
   opacity: 0.62;
   transition: opacity 0.5s;
 }
@@ -174,12 +253,26 @@
 .member.on .portrait:after {
   opacity: 0;
 }
+.member:hover .figure,
+.member:focus-visible .figure {
+  transform: translateY(-4px);
+}
+.member:hover .figure:before,
+.member:focus-visible .figure:before {
+  opacity: 0.85;
+}
 .member.on .figure {
   transform: scale(1.08);
 }
-.member.on .portrait {
-  outline: 2px solid #f4d28e;
-  box-shadow: 0 0 38px #f0c36ea6;
+.member.on .figure:before {
+  opacity: 1;
+  transform: scale(1.12);
+  background: radial-gradient(
+    #ffe6aecc 34%,
+    #e9b96a73 50%,
+    #c08a4530 62%,
+    transparent 71%
+  );
 }
 .member .crest {
   position: absolute;
@@ -189,23 +282,29 @@
 }
 .plate {
   position: absolute;
-  top: calc(100% + 9px);
+  top: calc(100% + 3px);
   left: 50%;
   transform: translateX(-50%);
+  padding: 7px 26px 10px;
   white-space: nowrap;
   text-align: center;
-  text-shadow:
-    0 1px 6px #000,
-    0 0 14px #000;
+  background: radial-gradient(
+    closest-side,
+    #080b0ce0 30%,
+    #080b0c9c 62%,
+    transparent
+  );
+  text-shadow: 0 1px 4px #000;
 }
 .plate strong {
   display: block;
-  font: 600 22px/1.1 var(--title);
-  color: #f8e8c6;
+  font: 600 23px/1.1 var(--title);
+  color: #fff0cf;
 }
 .plate small {
-  font-size: 12px;
-  color: #d3d8d6;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e3e6e1;
 }
 .head .plate strong {
   font-size: 28px;
@@ -219,9 +318,6 @@
   padding: 5px 12px;
   background: #101516ee;
   border: 1px solid var(--border);
-}
-.crowded .portrait {
-  box-shadow: 0 0 18px #d8473d85;
 }
 .spotlight {
   position: absolute;
@@ -323,13 +419,49 @@
   color: #2d2417;
   padding: 8px;
 }
+.card .sheen {
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    #fff1cc61 50%,
+    transparent 58%
+  );
+  transform: translateX(-60%);
+  transition: transform 0.7s ease-out;
+  pointer-events: none;
+}
+.card:hover .sheen,
+.card:focus-visible .sheen {
+  transform: translateX(60%);
+}
+.card .cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(#3a3026, transparent 70%),
+    repeating-linear-gradient(45deg, #20282c 0 7px, #1a2124 7px 14px);
+  border: 1px solid #bfa67599;
+  border-radius: inherit;
+}
+.card .cover img {
+  width: 58%;
+  height: auto;
+}
 .hand button.card {
-  filter: brightness(0.74) saturate(0.85);
+  filter: brightness(0.76) saturate(0.86);
 }
 .hand button.card:hover,
 .hand button.card:focus-visible {
   filter: none;
-  transform: translate(-50%, calc(var(--drop) - 14px)) rotate(var(--turn));
+  transform: translate(-50%, calc(var(--drop) - 18px)) rotate(var(--turn))
+    scale(1.03);
+  box-shadow:
+    0 14px 26px #000c,
+    0 0 22px #f0c36e3d;
 }
 .hand li:hover {
   z-index: 2;
@@ -426,6 +558,102 @@
   }
   .card {
     width: 82px;
+  }
+}
+/* A new guest. The fog stirs, a shadow comes out of it, the card turns over, then
+   the name can be read. Everything runs once and only on transforms and opacity. */
+.shroud {
+  position: absolute;
+  inset: -62%;
+  pointer-events: none;
+}
+.shroud i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: url("/textures/haze.webp") center/210% 100%;
+  mask-image: radial-gradient(closest-side, #000 38%, transparent);
+  animation: unveil 4.3s var(--late) ease-in-out both;
+}
+.shroud i + i {
+  background-image: url("/textures/mist.webp");
+  background-size: 260% 100%;
+  animation-name: unveilBack;
+}
+@keyframes unveil {
+  from {
+    opacity: 0;
+    transform: rotate(-40deg) scale(0.7);
+  }
+  24%,
+  46% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(95deg) scale(1.55);
+  }
+}
+@keyframes unveilBack {
+  from {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.8);
+  }
+  24%,
+  52% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(-80deg) scale(1.7);
+  }
+}
+.arriving .portrait {
+  animation: emerge 2.6s calc(var(--late) + 0.9s) ease-out both;
+}
+.arriving .portrait img {
+  animation: enlighten 2.8s calc(var(--late) + 1.5s) ease-in both;
+}
+.arriving .figure:before,
+.arriving .crest {
+  animation: rise 1.4s calc(var(--late) + 3.4s) both;
+}
+.arriving .plate {
+  animation: rise 1.1s calc(var(--late) + 3.7s) both;
+}
+@keyframes emerge {
+  from {
+    opacity: 0;
+    transform: translateY(14%) scale(0.86);
+  }
+}
+@keyframes enlighten {
+  from,
+  40% {
+    filter: brightness(0) contrast(0.8);
+  }
+}
+.turning {
+  perspective: 720px;
+}
+.turning .card {
+  animation: turnover 1.3s calc(var(--late) + 2.5s) ease-in-out both;
+}
+.turning .cover {
+  animation: uncover 1.3s calc(var(--late) + 2.5s) step-end both;
+}
+@keyframes turnover {
+  from {
+    rotate: y 180deg;
+  }
+}
+@keyframes uncover {
+  from {
+    opacity: 1;
+  }
+  50%,
+  to {
+    opacity: 0;
   }
 }
 /* Shelves with emblems, artifacts, mysteries and eras. */

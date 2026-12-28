@@ -6,9 +6,12 @@ import {
   BookMarked,
   ChevronRight,
   Sparkles,
+  Map,
+  Users,
+  KeyRound,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useApp, Fog } from "./core";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { calm, useApp, Fog } from "./core";
 import { discoveries, last, rangeOf, roman } from "../shared/model";
 import { Backdrop } from "./Backdrop";
 function Rain() {
@@ -56,8 +59,50 @@ function Rain() {
     </button>
   );
 }
+// The view answers the pointer a little. Only the compositor works: two variables
+// change, and the loop sleeps as soon as the picture has settled.
+function useDepth(still: boolean) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current!;
+    if (still || !matchMedia("(hover: hover) and (pointer: fine)").matches)
+      return;
+    let frame = 0,
+      x = 0,
+      y = 0,
+      toX = 0,
+      toY = 0;
+    const step = () => {
+      x += (toX - x) * 0.055;
+      y += (toY - y) * 0.055;
+      el.style.setProperty("--dx", x.toFixed(4));
+      el.style.setProperty("--dy", y.toFixed(4));
+      frame =
+        Math.abs(toX - x) + Math.abs(toY - y) > 0.002
+          ? requestAnimationFrame(step)
+          : 0;
+    };
+    const move = (e: PointerEvent) => {
+      toX = (e.clientX / innerWidth) * 2 - 1;
+      toY = (e.clientY / innerHeight) * 2 - 1;
+      frame ||= requestAnimationFrame(step);
+    };
+    el.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("pointermove", move);
+    };
+  }, [still]);
+  return ref;
+}
+const promises = [
+  [Map, "Карта выходит из тумана", "Места появляются вместе с главами"],
+  [Users, "Досье растут вместе с вами", "Герои меняются от главы к главе"],
+  [KeyRound, "Тайны ждут разгадки", "Собирайте улики и стройте теории"],
+] as const;
 export default function Home() {
   const { u, w, go, modal } = useApp();
+  const scene = useDepth(calm(u));
   const started = u.current || u.max;
   // The progress is counted within the volume that is open now.
   const { volume, start, end } = rangeOf(
@@ -71,7 +116,7 @@ export default function Home() {
     u.news === null || u.asOf !== null ? null : discoveries(w, u.news);
   const news = found ? found.fresh.length + found.changed.length : 0;
   return (
-    <main className="home">
+    <main className={"home" + (started ? "" : " welcome")} ref={scene}>
       <Backdrop />
       <Fog />
       <div className="portal">
@@ -111,24 +156,39 @@ export default function Home() {
           Lord of the Mysteries
           <i />
         </div>
+        <div className="slogan">Не просто читай. Раскрывай тайны.</div>
         {!started ? (
           <p>
-            Читайте роман и открывайте его мир глава за главой. <br />
-            Карта, персонажи и тайны без спойлеров.
+            Архив романа скрыт серым туманом и открывается по мере чтения. Без
+            спойлеров.
           </p>
         ) : (
-          <p>
-            Открыта глава {u.current || "—"} <span>◆</span> Прочитана{" "}
-            {u.done || "—"}. <br className="keep" />
-            {w.volumes.length > 1
-              ? "Том " + roman(volume) + " ·"
-              : "Прогресс"}{" "}
-            {read} из {size} ·{" "}
-            {((read / size) * 100).toLocaleString("ru", {
-              maximumFractionDigits: 1,
-            })}
-            %
-          </p>
+          <div className="voyage">
+            <p>
+              Открыта глава {u.current || "—"} <span>◆</span> Прочитана{" "}
+              {u.done || "—"}. <br className="keep" />
+              {w.volumes.length > 1
+                ? "Том " + roman(volume) + " ·"
+                : "Прогресс"}{" "}
+              {read} из {size} ·{" "}
+              {((read / size) * 100).toLocaleString("ru", {
+                maximumFractionDigits: 1,
+              })}
+              %
+            </p>
+            <div
+              className="course"
+              role="progressbar"
+              aria-label="Прочитано в этом томе"
+              aria-valuemin={0}
+              aria-valuemax={size}
+              aria-valuenow={read}
+              style={{ "--read": read / size } as CSSProperties}
+            >
+              <i />
+              <b />
+            </div>
+          </div>
         )}
         <button className="primary start" onClick={() => go("reader")}>
           <BookOpen />
@@ -139,6 +199,17 @@ export default function Home() {
           {started ? "Изменить прогресс" : "Уже читаю или слушаю"}
           <ChevronRight />
         </button>
+        {!started && (
+          <ul className="promise">
+            {promises.map(([Icon, title, text]) => (
+              <li key={title}>
+                <Icon />
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div className="foot">
         <div className="footPair">

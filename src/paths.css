@@ -1,6 +1,6 @@
 .grove {
   position: relative;
-  height: calc(100dvh - var(--top));
+  height: calc(100dvh - var(--top) - var(--dock, 0px));
   overflow: hidden;
   isolation: isolate;
   background:

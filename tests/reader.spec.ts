@@ -315,7 +315,7 @@ test("tarot table seats members and opens their files", async ({ page }) => {
   await expect(page.locator(".member")).toHaveCount(3);
   await expect(page.locator(".chair")).toHaveCount(22);
   await manual(page, 158);
-  await expect(page.locator(".chair.taken")).toHaveCount(4);
+  await expect(page.locator(".heavens .taken")).toHaveCount(4);
   await expect(page.locator(".card")).toHaveCount(5);
   await page.locator(".member").getByText("Солнце").click();
   await expect(page.locator(".spotlight")).toContainText("Путь Солнца");
@@ -534,6 +534,55 @@ test("case board and relations follow the reader", async ({ page }) => {
   await expect(page.locator(".bondsCard")).toContainText("Разрушал его планы");
   await page.locator(".web").click({ position: { x: 4, y: 4 } });
   await expect(page.locator(".bondsCard")).toHaveCount(0);
+});
+test("a clue opens its paragraph and a new one is pinned once", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await manual(page, 45);
+  await page.goto("/#board");
+  await page.getByLabel("Дело").selectOption("d1");
+  await expect(page.locator(".pinned.paper").first()).toBeVisible();
+  await expect(page.locator(".pinned.fresh")).toHaveCount(0);
+  await manual(page, 46);
+  await expect(page.locator(".pinned.fresh")).not.toHaveCount(0);
+  await page.reload();
+  await page.getByLabel("Дело").selectOption("d1");
+  await expect(page.locator(".pinned.paper").first()).toBeVisible();
+  await expect(page.locator(".pinned.fresh")).toHaveCount(0);
+  await page.locator(".pinned.paper").first().press("Enter");
+  await expect(page.locator(".evidence")).toBeVisible();
+  await page.getByText("К абзацу").click();
+  await expect(page.locator(".prose")).toBeVisible();
+});
+test("a paragraph of an unread clue is never revealed", async ({ request }) => {
+  await request.post("/api/confirm", { data: { confirmed: 213 } });
+  const world = await (await request.get("/api/world?at=213")).json();
+  const late = world.records
+    .flatMap((r: { id: string; history: { at: number; property: string }[] }) =>
+      r.history.map((f) => ({ id: r.id, at: f.at, property: f.property })),
+    )
+    .find((f: { at: number }) => f.at > 100);
+  expect(late).toBeTruthy();
+  await request.post("/api/confirm", { data: { confirmed: 50 } });
+  const answer = await request.post("/api/passage", { data: late });
+  expect(await answer.json()).toEqual({});
+  // The answer to an invented clue looks the same as to an unread one.
+  const invented = await request.post("/api/passage", {
+    data: { id: "nothing", at: 3, property: "Улика" },
+  });
+  expect(await invented.json()).toEqual({});
+});
+test("new guests of the club arrive only once", async ({ page }) => {
+  await page.goto("/");
+  await manual(page, 7);
+  await page.goto("/#tarot");
+  await expect(page.locator(".member.arriving")).toHaveCount(3);
+  await page.locator(".castle").click({ position: { x: 20, y: 300 } });
+  await expect(page.locator(".member.arriving")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".member")).toHaveCount(3);
+  await expect(page.locator(".member.arriving")).toHaveCount(0);
 });
 test("fortune turns a card and swings the pendulum", async ({ page }) => {
   await page.goto("/");

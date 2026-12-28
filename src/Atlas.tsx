@@ -9,7 +9,7 @@ import {
   Focus,
   Compass,
 } from "lucide-react";
-import { useApp, Fog, fullscreen } from "./core";
+import { calm, motionOf, useApp, Fog, fullscreen } from "./core";
 import { radius, uncharted, type RecordView } from "../shared/model";
 type Place = RecordView & { marker: { x: number; y: number } };
 const point = (r: Place): L.LatLngTuple => [
@@ -67,7 +67,7 @@ function cover(places: Place[], lite: boolean, animate: boolean) {
     '</mask></defs><g mask="url(#known)"><rect width="100%" height="100%" fill="#20282b"/>' +
     (lite
       ? ""
-      : '<image href="/mist.svg" width="100%" height="100%" preserveAspectRatio="none" opacity=".58"/><image href="/mist.svg" width="100%" height="100%" preserveAspectRatio="none" transform="rotate(180 768 512)" opacity=".28"/>') +
+      : '<image href="/textures/mist.webp" width="100%" height="100%" preserveAspectRatio="none" opacity=".58"/><image href="/textures/mist.webp" width="100%" height="100%" preserveAspectRatio="none" transform="rotate(180 768 512)" opacity=".28"/>') +
     "</g>" +
     storm(places);
   return L.svgOverlay(svg, bounds, {
@@ -101,9 +101,7 @@ export default function Atlas() {
   const custom = w.records.find(
     (e) => e.kind === "map" && e.fields["Слой"] === "Подложка" && e.image,
   );
-  const still =
-    u.motion !== "full" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = calm(u);
   function reset() {
     const map = leaf.current!;
     // On a phone distant uncharted lands would shrink the continent too much.
@@ -174,7 +172,7 @@ export default function Atlas() {
         custom?.image?.src || "/api/plate?at=" + w.limit,
         bounds,
       ).addTo(group);
-      cover(places, u.motion === "lite", lastLevel.current < w.limit).addTo(
+      cover(places, motionOf(u) === "lite", lastLevel.current < w.limit).addTo(
         group,
       );
       if (routes) {

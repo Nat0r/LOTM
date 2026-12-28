@@ -12,8 +12,10 @@ import {
   Plus,
   Minus,
   Search,
+  Library,
 } from "lucide-react";
 import {
+  useMedia,
   Context,
   Dialog,
   useApp,
@@ -23,6 +25,7 @@ import {
   local,
   storeKey,
   api,
+  motionOf,
   type User,
   type Modal,
 } from "./core";
@@ -35,14 +38,9 @@ import {
   last,
 } from "../shared/model";
 import Home from "./Home";
-import Reader from "./Reader";
-import Paths from "./Paths";
-import Table from "./Table";
 import News from "./News";
 import Finder from "./Finder";
 import Fortune from "./Fortune";
-import Board from "./Board";
-import Bonds from "./Bonds";
 import { Archive, Dossier, NoteForm, Notes, Preferences } from "./Archive";
 import "./styles.css";
 import "./interior.css";
@@ -51,7 +49,13 @@ import "./portraits.css";
 import "./paths.css";
 import "./table.css";
 import "./discover.css";
+// Every room is loaded when its door is opened.
 const Atlas = lazy(() => import("./Atlas"));
+const Reader = lazy(() => import("./Reader"));
+const Paths = lazy(() => import("./Paths"));
+const Table = lazy(() => import("./Table"));
+const Board = lazy(() => import("./Board"));
+const Bonds = lazy(() => import("./Bonds"));
 function Nav({ page }: { page: Page }) {
   const { go, modal, u } = useApp();
   return (
@@ -67,13 +71,7 @@ function Nav({ page }: { page: Page }) {
           p === "people" ? (
             <button
               key={p}
-              className={
-                page !== "map" &&
-                (["log", "board", "bonds"].includes(page) ||
-                  kinds.some((k) => k === page))
-                  ? "active"
-                  : ""
-              }
+              className={inArchive(page) ? "active" : ""}
               onClick={() => modal("archive")}
             >
               Архив
@@ -123,6 +121,35 @@ function Nav({ page }: { page: Page }) {
         </button>
       </div>
     </header>
+  );
+}
+const inArchive = (page: Page) =>
+  page !== "map" &&
+  (["log", "board", "bonds"].includes(page) || kinds.some((k) => k === page));
+// Thumbs reach the lower edge of a phone, the header stays for search and progress.
+function Dock({ page }: { page: Page }) {
+  const { go, modal } = useApp();
+  // The same width as in interior.css, where the upper menu folds away.
+  if (!useMedia("(max-width: 940px)")) return null;
+  return (
+    <nav className="dock" aria-label="Разделы">
+      {(["home", "reader", "map", "people", "notes"] as Page[]).map((p) => {
+        const archive = p === "people",
+          Icon = archive ? Library : icons[p];
+        const here = archive ? inArchive(page) : page === p;
+        return (
+          <button
+            key={p}
+            className={here ? "active" : ""}
+            aria-current={here ? "page" : undefined}
+            onClick={() => (archive ? modal("archive") : go(p))}
+          >
+            <Icon />
+            <span>{archive ? "Архив" : titles[p]}</span>
+          </button>
+        );
+      })}
+    </nav>
   );
 }
 function Navigation({ all }: { all: boolean }) {
@@ -281,7 +308,10 @@ function App() {
     window.addEventListener("storage", sync);
     window.addEventListener("hashchange", hash);
     void start();
+    // The book is what most people open next.
+    const early = window.setTimeout(() => void import("./Reader"), 2500);
     return () => {
+      clearTimeout(early);
       window.removeEventListener("hashchange", hash);
       window.removeEventListener("storage", sync);
     };
@@ -425,7 +455,7 @@ function App() {
     >
       <div
         className={
-          "app " + page + "Page " + u.motion + (banner ? " banner" : "")
+          "app " + page + "Page " + motionOf(u) + (banner ? " banner" : "")
         }
       >
         <Nav page={page} />
@@ -472,7 +502,14 @@ function App() {
             )}
           </div>
         )}
-        <Suspense fallback={<div className="empty">Открываем архив…</div>}>
+        <Suspense
+          fallback={
+            <div className="empty opening">
+              <img src="/seal.svg" alt="" />
+              Туман расступается…
+            </div>
+          }
+        >
           {page === "home" ? (
             <Home />
           ) : page === "reader" ? (
@@ -495,6 +532,7 @@ function App() {
             <Archive key={page} page={page} />
           )}
         </Suspense>
+        {page !== "reader" && <Dock page={page} />}
         {selected && !popup && (
           <Dialog key={selected.id} side close={() => open()}>
             <Dossier r={selected} />

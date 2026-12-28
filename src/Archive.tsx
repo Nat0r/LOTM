@@ -403,6 +403,9 @@ export function Archive({ page }: { page: Kind | "log" }) {
               })}
             </div>
           )}
+          {!log && w.limit < last(w) && !q && !star && (
+            <div className="fogEnd">Остальное пока скрывает серый туман</div>
+          )}
         </>
       )}
     </main>
@@ -775,6 +778,7 @@ export function Preferences() {
           value={u.motion}
           onChange={(e) => patch({ motion: e.target.value })}
         >
+          <option value="auto">По возможностям устройства</option>
           <option value="full">Плавное движение</option>
           <option value="still">Без движения</option>
           <option value="lite">Облегчённый режим</option>

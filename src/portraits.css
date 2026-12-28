@@ -6,7 +6,6 @@
 }
 .character {
   background: linear-gradient(150deg, #22292b, #14191b);
-  box-shadow: 0 12px 24px #0001;
 }
 .character .entryLink {
   padding: 0;
@@ -101,6 +100,16 @@
   overflow: visible;
   font-size: 14px;
   line-height: 1.6;
+}
+.character .portrait img {
+  transition: filter 0.4s;
+  filter: saturate(0.88) contrast(1.02);
+}
+.character:hover .portrait img {
+  filter: none;
+}
+.character:hover {
+  transform: translateY(-4px);
 }
 .character:hover h3 {
   color: #f6d69d;

@@ -3,6 +3,7 @@ import {
   useContext,
   useRef,
   useEffect,
+  useState,
   type ReactNode,
 } from "react";
 import {
@@ -102,7 +103,7 @@ export function local(): User {
     size: 20,
     line: 1.85,
     width: 704,
-    motion: "full",
+    motion: "auto",
     audio: false,
     hints: true,
     news: null,
@@ -112,6 +113,36 @@ export function local(): User {
   } catch {
     return base;
   }
+}
+// Heavy effects are chosen for the device unless the reader has decided otherwise.
+export type Motion = "full" | "still" | "lite";
+const device = navigator as Navigator & {
+  deviceMemory?: number;
+  connection?: { saveData?: boolean };
+};
+const weak =
+  !!device.connection?.saveData ||
+  (device.deviceMemory ?? 8) <= 2 ||
+  (device.hardwareConcurrency || 8) <= 2;
+export const motionOf = (u: User): Motion =>
+  u.motion === "full" || u.motion === "still" || u.motion === "lite"
+    ? u.motion
+    : weak
+      ? "lite"
+      : "full";
+export const calm = (u: User) =>
+  motionOf(u) !== "full" ||
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
+export function useMedia(query: string) {
+  const [fits, set] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const media = matchMedia(query);
+    const change = () => set(media.matches);
+    change();
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, [query]);
+  return fits;
 }
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch("/api/" + path, {
@@ -196,6 +227,7 @@ export function Fog() {
     <div className="fog" aria-hidden>
       <i />
       <i />
+      <i />
     </div>
   );
 }
@@ -217,11 +249,27 @@ export function fullscreen() {
   if (document.fullscreenElement) void document.exitFullscreen();
   else void document.documentElement.requestFullscreen?.().catch(() => {});
 }
+// One line under the title. It tells what the section is, never what is in it.
+const epigraphs: Partial<Record<Page, string>> = {
+  people: "Досье на тех, кого вы уже встретили",
+  mystery: "Дела, которые ждут вашей догадки",
+  groups: "Гербы, вывески и то, что за ними скрыто",
+  events: "Каждая прочитанная глава оставляет запись",
+  items: "Кабинет вещей, к которым лучше не прикасаться",
+  history: "У этих земель долгая память",
+  tarot: "Собрания над серым туманом",
+  notes: "Личный дневник. Его видите только вы",
+  log: "Что и когда проступило из тумана",
+  settings: "Свет, звук и густота тумана",
+};
 export function Head({ page }: { page: Page }) {
   const { w, modal } = useApp();
   return (
     <div className="heading">
-      <h1>{titles[page]}</h1>
+      <div>
+        <h1>{titles[page]}</h1>
+        {epigraphs[page] && <span className="epigraph">{epigraphs[page]}</span>}
+      </div>
       <button className="muted" onClick={() => modal("progress")}>
         <Hourglass />
         До главы {w.limit}

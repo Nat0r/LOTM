@@ -4,6 +4,8 @@
 @import "@fontsource/cormorant-garamond/latin-600.css";
 @import "@fontsource/pt-serif/latin-400.css";
 @import "@fontsource/pt-serif/cyrillic-400.css";
+@import "@fontsource/bad-script/cyrillic-400.css";
+@import "@fontsource/bad-script/latin-400.css";
 :root {
   color-scheme: dark;
   --gold: #d8b77c;
@@ -12,6 +14,9 @@
   --border: #bfa67547;
   --title: "Cormorant Garamond", Georgia, serif;
   --body: "PT Serif", Georgia, serif;
+  --hand: "Bad Script", "PT Serif", cursive;
+  --bronze: #8f7146;
+  --verdigris: #6f9488;
   --ink: #101416;
   --panel: #181e20;
   font:
@@ -21,6 +26,10 @@
 }
 * {
   box-sizing: border-box;
+}
+::selection {
+  background: #a07a3f7a;
+  color: #fff6e2;
 }
 button,
 a,
@@ -94,8 +103,10 @@ small,
   --bar: 82px;
   --top: var(--bar);
   min-height: 100dvh;
-  background: radial-gradient(ellipse at 50% 0%, #202629, transparent 65%)
-    var(--ink);
+  background:
+    url("/grain.svg"),
+    radial-gradient(ellipse 70% 420px at 50% 0, #2c3031, transparent),
+    radial-gradient(ellipse at 50% 120%, #1d1914, transparent 60%), var(--ink);
 }
 .banner {
   --top: calc(var(--bar) + 42px);
@@ -108,7 +119,13 @@ header {
   justify-content: space-between;
   padding: 0 4.1vw;
   position: relative;
-  background: #0e1214f5;
+  background:
+    linear-gradient(#ffffff05, transparent 40%),
+    linear-gradient(#14181a, #0c0f11);
+  box-shadow:
+    inset 0 -3px 0 -1px #0a0c0d,
+    inset 0 -4px 0 -1px #8f71463d,
+    0 6px 24px #0006;
   z-index: 10;
 }
 .brand {
@@ -208,6 +225,8 @@ nav svg.lucide {
   border-bottom: 1px solid var(--border);
 }
 .home {
+  --dx: 0;
+  --dy: 0;
   isolation: isolate;
   position: relative;
   min-height: max(610px, calc(100dvh - var(--top)));
@@ -217,25 +236,109 @@ nav svg.lucide {
   background: #111;
 }
 .backdrop {
+  container-type: size;
   position: absolute;
-  inset: 0;
+  inset: -1.6%;
   z-index: -3;
+  overflow: hidden;
 }
-.backdrop img {
+/* The box has the shape of the picture and covers the screen, so everything that is
+   placed on it in percent stays on its lantern at any size of the window. */
+.view {
   position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  translate: calc(-50% - var(--dx) * 0.55cqw) calc(-50% - var(--dy) * 0.45cqh);
+  will-change: translate;
+}
+.view img {
+  display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
-.arrive img {
-  animation: arrive 4s ease-in-out;
+.view i {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.lamplight {
+  background: radial-gradient(
+    #ffd58acc,
+    #ffb04d6b 16%,
+    #ff932b2b 42%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  animation: gaslight 7s linear infinite;
+}
+.moonlight {
+  background: radial-gradient(#ff4a3a3b 30%, #c42a1f1c 48%, transparent 70%);
+  animation: moonrise 14s ease-in-out infinite alternate;
+}
+/* Gas burns evenly and only sometimes shivers. */
+@keyframes gaslight {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  11% {
+    opacity: 0.74;
+  }
+  23% {
+    opacity: 0.58;
+  }
+  25% {
+    opacity: 0.42;
+  }
+  27% {
+    opacity: 0.66;
+  }
+  46% {
+    opacity: 0.78;
+  }
+  61% {
+    opacity: 0.6;
+  }
+  63% {
+    opacity: 0.5;
+  }
+  66% {
+    opacity: 0.7;
+  }
+  84% {
+    opacity: 0.57;
+  }
+}
+@keyframes moonrise {
+  from {
+    opacity: 0.45;
+  }
+}
+/* A new volume comes out of a thick fog. */
+.view.arrive {
+  animation: arrive 5s ease-in-out both;
 }
 @keyframes arrive {
-  from {
+  from,
+  22% {
     opacity: 0;
-    filter: blur(14px) brightness(1.7) saturate(0.2);
   }
-  60% {
-    opacity: 1;
+}
+.changing + .fog i {
+  animation-name: thicken, drift;
+  animation-duration: 5s, 60s;
+  animation-iteration-count: 1, infinite;
+  animation-direction: normal, alternate;
+}
+@keyframes thicken {
+  40%,
+  55% {
+    opacity: 0.95;
   }
 }
 .home:after {
@@ -244,11 +347,11 @@ nav svg.lucide {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(180deg, #0c10132b, transparent 28% 78%, #090d10b8 99%),
+    linear-gradient(180deg, #0c10132b, transparent 28% 74%, #080b0ec4 99%),
     radial-gradient(
-      ellipse 42% 48% at 50% 42%,
-      #0d10149e,
-      #0c111537 60%,
+      ellipse 44% 52% at 50% 44%,
+      #0b0e12b5,
+      #0c11154a 62%,
       transparent 100%
     );
 }
@@ -262,28 +365,56 @@ nav svg.lucide {
 .home .fog {
   z-index: -2;
 }
+/* Three sheets at different depths. Near fog is larger, faster and follows the
+   pointer more. Only transforms change, so the graphics card does the whole work. */
 .fog i {
   display: block;
   position: absolute;
-  width: 135%;
+  width: 150%;
   height: 62%;
   top: 38%;
-  left: -24%;
-  background: url("/mist.svg") center/cover;
+  left: -25%;
+  background: url("/textures/mist.webp") center/100% 100%;
   mask-image: linear-gradient(transparent, #000 52%, transparent);
-  opacity: 0.28;
-  animation: drift 38s ease-in-out infinite alternate;
+  opacity: 0.34;
+  translate: calc(var(--dx, 0) * -14px) calc(var(--dy, 0) * -6px);
+  will-change: transform;
+  animation: drift 64s ease-in-out infinite alternate;
 }
-.fog i + i {
-  height: 76%;
-  left: -18%;
-  top: 19%;
-  opacity: 0.14;
-  animation: drift 53s ease-in-out infinite alternate-reverse;
+.fog i:nth-child(2) {
+  height: 74%;
+  left: -30%;
+  top: 14%;
+  background-image: url("/textures/haze.webp");
+  opacity: 0.2;
+  translate: calc(var(--dx, 0) * -6px) calc(var(--dy, 0) * -3px);
+  animation: drift 97s ease-in-out infinite alternate-reverse;
+}
+.fog i:nth-child(3) {
+  width: 190%;
+  height: 46%;
+  left: -45%;
+  top: auto;
+  bottom: -9%;
+  background-image: url("/textures/haze.webp");
+  opacity: 0.42;
+  translate: calc(var(--dx, 0) * -30px) calc(var(--dy, 0) * -10px);
+  animation: roll 48s ease-in-out infinite alternate;
 }
 @keyframes drift {
+  from {
+    transform: translate3d(-7%, 2%, 0);
+  }
   to {
-    transform: translate3d(15%, 5%, 0);
+    transform: translate3d(9%, -3%, 0) scale(1.08);
+  }
+}
+@keyframes roll {
+  from {
+    transform: translate3d(-12%, 3%, 0);
+  }
+  to {
+    transform: translate3d(12%, -4%, 0) scaleY(1.16);
   }
 }
 .portal {
@@ -291,7 +422,7 @@ nav svg.lucide {
   align-items: center;
   flex-direction: column;
   text-align: center;
-  padding: clamp(48px, 9.4vh, 145px) 16px 180px;
+  padding: clamp(40px, 7.6vh, 118px) 16px 150px;
   width: 100%;
   text-shadow: 0 2px 20px #000b;
 }
@@ -339,12 +470,21 @@ nav svg.lucide {
 .english i:last-child {
   transform: rotate(180deg);
 }
+.slogan {
+  margin-top: clamp(14px, 2.3vh, 28px);
+  font: italic 400 clamp(19px, min(1.62vw, 2.9vh), 29px)/1.3 var(--body);
+  color: #f3e3c0;
+  text-shadow:
+    0 1px 5px #090b0d,
+    0 0 26px #000;
+}
 .portal p {
-  font-size: clamp(16px, min(1.31vw, 2.2vh), 23px);
-  line-height: 1.75;
+  text-wrap: balance;
+  max-width: 620px;
+  font-size: clamp(15px, min(1.18vw, 2vh), 20px);
+  line-height: 1.7;
   color: #e3e1da;
-  letter-spacing: 0.1px;
-  margin: clamp(23px, 3.4vh, 48px) 0 clamp(26px, 3.7vh, 56px);
+  margin: clamp(12px, 1.9vh, 26px) 0 clamp(20px, 3vh, 40px);
   text-shadow:
     0 1px 5px #090b0d,
     0 1px 20px #000;
@@ -353,6 +493,86 @@ nav svg.lucide {
   font-size: 10px;
   margin: 0 9px;
   color: var(--gold);
+}
+.voyage {
+  width: min(430px, 82vw);
+  margin-bottom: clamp(22px, 3.3vh, 44px);
+}
+.voyage p {
+  margin-bottom: 12px;
+}
+/* A brass rule: the read part is polished, a diamond marks the present chapter. */
+.course {
+  position: relative;
+  height: 9px;
+  border: 1px solid #a98a55a6;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #c9a86a4a 0 1px,
+      transparent 1px calc(10% - 0.1px)
+    ),
+    #0b0e10cc;
+  box-shadow:
+    0 0 0 3px #0b0e1099,
+    0 3px 14px #000a;
+}
+.course i {
+  position: absolute;
+  inset: 1px;
+  transform: scaleX(var(--read));
+  transform-origin: 0 0;
+  background: linear-gradient(#f0d596, #a97f43 55%, #7c5a2c);
+}
+.course b {
+  position: absolute;
+  left: calc(var(--read) * 100%);
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #fff0c9;
+  background: linear-gradient(135deg, #ffe9b4, #a67638);
+  box-shadow: 0 0 14px #ffcf7da6;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.promise {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(830px, 92vw);
+  margin: clamp(22px, 4vh, 54px) 0 0;
+  padding: 14px 0 12px;
+  background: radial-gradient(
+    ellipse 52% 72% at 50% 50%,
+    #0a0d10a8,
+    #0a0d1059 60%,
+    transparent
+  );
+  list-style: none;
+}
+.promise li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  padding: 4px 20px;
+}
+.promise li + li {
+  border-left: 1px solid #bfa67542;
+}
+.promise svg.lucide {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 4px;
+  color: var(--gold);
+}
+.promise strong {
+  font: 600 21px/1.15 var(--title);
+  color: #f6ead0;
+}
+.promise span {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ccd0cc;
 }
 .primary,
 .line {
@@ -365,16 +585,19 @@ nav svg.lucide {
 .line:hover,
 .line[aria-pressed="true"] {
   border-color: var(--gold);
-  background: #d4bf8a0d;
+  background: #d4bf8a14;
 }
 .primary {
   font: 600 20px/1.2 var(--title);
   color: #241b11;
-  background: linear-gradient(115deg, #c59f63, #edcf91 48%, #c6a36a);
-  border: 1px solid #e8ca91;
+  background:
+    linear-gradient(#fff3cf40, transparent 45%, #3b270f38),
+    linear-gradient(112deg, #b98f52, #e6c684 46%, #b48a4d);
+  border: 1px solid #f0d49a;
   box-shadow:
-    inset 0 0 0 3px #dbbd86,
-    inset 0 0 0 4px #73582a8c;
+    inset 0 0 0 3px #cfab6c,
+    inset 0 0 0 4px #5d43209c,
+    0 5px 18px #0007;
 }
 .primary:hover {
   color: #14110b;
@@ -495,6 +718,29 @@ nav svg.lucide {
   margin-bottom: 32px;
   border-bottom: 1px solid var(--border);
 }
+.epigraph {
+  display: block;
+  margin-top: 7px;
+  font: italic 400 17px/1.4 var(--body);
+  color: #a9a493;
+}
+.heading {
+  position: relative;
+}
+.heading:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 9px;
+  height: 9px;
+  background: linear-gradient(135deg, #f0d596, #7c5a2c);
+  box-shadow: 0 0 0 4px var(--ink);
+  transform: rotate(45deg);
+}
+.dock {
+  display: none;
+}
 .muted {
   color: var(--pale);
   font-size: 14px;
@@ -517,6 +763,18 @@ nav svg.lucide {
   color: var(--gold);
   margin-bottom: 25px;
 }
+.opening {
+  font: 600 24px var(--title);
+  color: var(--gold);
+}
+.opening img {
+  animation: breath 2.6s ease-in-out infinite alternate;
+}
+@keyframes breath {
+  from {
+    opacity: 0.35;
+  }
+}
 .empty h2,
 .unknown h2 {
   margin: 0;
@@ -536,7 +794,10 @@ dialog {
   max-height: 90dvh;
   padding: 0;
   border: 1px solid #997d4d8c;
-  box-shadow: 0 20px 70px #0009;
+  box-shadow:
+    0 0 0 4px #0c0f10,
+    0 0 0 5px #997d4d59,
+    0 20px 70px #000b;
 }
 dialog::backdrop {
   background: #050809aa;

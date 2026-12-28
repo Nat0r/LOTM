@@ -61,6 +61,21 @@ async function db() {
     req.onerror = no;
   });
 }
+export async function ownText(n: number): Promise<string | undefined> {
+  const connection = await db();
+  return new Promise((ok, no) => {
+    const t = connection.transaction("text", "readonly"),
+      found = t.objectStore("text").get(n);
+    t.oncomplete = () => {
+      connection.close();
+      ok(found.result);
+    };
+    t.onabort = () => {
+      connection.close();
+      no(t.error);
+    };
+  });
+}
 export async function saveBook(chapters: Map<number, string>) {
   const connection = await db();
   return new Promise<void>((ok, no) => {

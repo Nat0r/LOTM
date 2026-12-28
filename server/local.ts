@@ -128,6 +128,7 @@ export function publishedSource(
     return publication(v)?.source;
 }
 const plain = new WeakMap<Edition, string[]>();
+export const rowsOf = paragraphs;
 function paragraphs(c: Edition) {
   let list = plain.get(c);
   if (!list) {

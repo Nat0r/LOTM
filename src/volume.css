@@ -123,7 +123,7 @@
 .atlas .leaflet-container {
   background:
     linear-gradient(#1b2226b8, #171f22b8),
-    url("/mist.svg") center/cover !important;
+    url("/textures/mist.webp") center/cover !important;
 }
 .map .leaflet-image-layer {
   transition: opacity 0.45s;

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useApp } from "./core";
+import { calm, motionOf, useApp } from "./core";
 // Slow volumetric fog. It is drawn small and stretched, fog has no sharp edges.
 const vertex = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 const fragment = `
@@ -41,16 +41,16 @@ void main(){
 }`;
 export function Mist({ front = false }: { front?: boolean }) {
   const { u } = useApp();
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null),
+    motion = motionOf(u);
   useEffect(() => {
     const el = canvas.current!;
-    if (u.motion === "lite") return;
+    if (motion === "lite") return;
     const gl = el.getContext("webgl", {
       alpha: true,
       antialias: false,
       depth: false,
       powerPreference: "low-power",
-      preserveDrawingBuffer: true,
     });
     // Without WebGL the painted fog of the page stays visible.
     if (!gl) return;
@@ -85,11 +85,12 @@ export function Mist({ front = false }: { front?: boolean }) {
     const size = gl.getUniformLocation(program, "size"),
       time = gl.getUniformLocation(program, "time");
     gl.uniform1f(gl.getUniformLocation(program, "front"), front ? 1 : 0);
-    const still =
-      u.motion !== "full" ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = calm(u);
     let frame = 0,
-      last = 0;
+      last = 0,
+      seen = true,
+      slow = 0,
+      detail = 1;
     const draw = (now: number) => {
       gl.viewport(0, 0, el.width, el.height);
       gl.uniform2f(size, el.width, el.height);
@@ -98,24 +99,39 @@ export function Mist({ front = false }: { front?: boolean }) {
     };
     const loop = (now: number) => {
       frame = requestAnimationFrame(loop);
-      if (document.hidden || now - last < 40) return;
+      if (!seen || document.hidden || now - last < 40) return;
+      // A phone that cannot keep up gets a rougher fog, then a motionless one.
+      const gap = now - last;
       last = now;
+      slow = gap > 85 && gap < 600 ? slow + 1 : Math.max(0, slow - 0.25);
+      if (slow > 14) {
+        slow = 0;
+        detail *= 0.6;
+        if (detail < 0.3) return cancelAnimationFrame(frame);
+        fit();
+      }
       draw(now);
     };
-    const observer = new ResizeObserver(() => {
-      const k = Math.min(0.34, 460 / Math.max(el.clientWidth, 1));
+    const fit = () => {
+      const k = detail * Math.min(0.34, 460 / Math.max(el.clientWidth, 1));
       el.width = Math.max(2, Math.round(el.clientWidth * k));
       el.height = Math.max(2, Math.round(el.clientHeight * k));
       draw(performance.now());
       el.dataset.ready = "true";
-    });
+    };
+    const observer = new ResizeObserver(fit);
     observer.observe(el);
+    // Fog below the edge of the screen is not worth the battery.
+    const eye = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
+    eye.observe(el);
     if (!still) frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      eye.disconnect();
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [u.motion, front]);
+  }, [motion, front]);
   return (
     <canvas
       ref={canvas}
