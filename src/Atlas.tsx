@@ -171,7 +171,7 @@ export default function Atlas() {
     if (places.length) {
       if (lastLevel.current !== w.limit) reset();
       L.imageOverlay(
-        custom?.image?.src || w.plate || "/api/plate?at=" + w.limit,
+        custom?.image?.src || "/api/plate?at=" + w.limit,
         bounds,
       ).addTo(group);
       cover(places, u.motion === "lite", lastLevel.current < w.limit).addTo(

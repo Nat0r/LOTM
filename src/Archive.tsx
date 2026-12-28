@@ -620,14 +620,12 @@ export function NoteForm({
   );
 }
 export function Notes() {
-  const { u, w, patch, modal, open, read, admin } = useApp();
+  const { u, w, patch, modal, open, read } = useApp();
   const [edit, set] = useState<Note>();
-  const notes = u.notes.filter(
-    (n) => (u.asOf === null && !admin) || n.at <= w.limit,
-  );
+  const notes = u.notes.filter((n) => u.asOf === null || n.at <= w.limit);
   const marks = Object.keys(u.marks)
     .map(Number)
-    .filter((n) => (u.asOf === null && !admin) || n <= w.limit);
+    .filter((n) => u.asOf === null || n <= w.limit);
   return (
     <main className="content narrow">
       <Head page="notes" />
@@ -688,7 +686,7 @@ export function Notes() {
   );
 }
 function Backup() {
-  const { u, w, notify, admin } = useApp();
+  const { u, w, notify } = useApp();
   function download() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
@@ -733,28 +731,28 @@ function Backup() {
           <Download />
           Скачать копию
         </button>
-        {!admin && (
-          <label className="file line">
-            <Upload />
-            Восстановить
-            <input
-              aria-label="Восстановить из копии"
-              type="file"
-              accept=".json,application/json"
-              onChange={(e) => {
-                void restore(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-          </label>
-        )}
+        <label className="file line">
+          <Upload />
+          Восстановить
+          <input
+            aria-label="Восстановить из копии"
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              void restore(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
       </div>
     </>
   );
 }
 export function Preferences() {
-  const { u, patch, modal, go, w } = useApp();
-  const texts = w.volumes.filter((v) => v.local).map((v) => roman(v.volume));
+  const { u, patch, modal, w } = useApp();
+  const texts = w.volumes
+    .filter((v) => v.local || v.published)
+    .map((v) => roman(v.volume));
   return (
     <main className="content narrow">
       <Head page="settings" />
@@ -762,7 +760,7 @@ export function Preferences() {
       <p>
         Прогресс и заметки хранятся в этом браузере.{" "}
         {texts.length
-          ? "Полный текст на этом компьютере · Том " + texts.join(", ") + "."
+          ? "Доступен полный текст · Том " + texts.join(", ") + "."
           : "В архиве есть указатель сцен по главам 1–" + last(w) + "."}
       </p>
       <button className="line" onClick={() => modal("progress")}>
@@ -783,10 +781,6 @@ export function Preferences() {
         </select>
       </label>
       <p>Системная настройка уменьшенного движения имеет приоритет.</p>
-      <h3>Управление архивом</h3>
-      <button className="line" onClick={() => go("admin")}>
-        Вход для редактора
-      </button>
     </main>
   );
 }

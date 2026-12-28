@@ -468,8 +468,7 @@ nav svg.lucide {
   padding: 56px 0 100px;
   margin: auto;
 }
-.narrow,
-.editor {
+.narrow {
   width: min(760px, 91vw);
 }
 .narrow h3,

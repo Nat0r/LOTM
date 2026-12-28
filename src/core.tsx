@@ -21,7 +21,6 @@ import {
   BookMarked,
   House,
   X,
-  Feather,
   Pin,
   Waypoints,
 } from "lucide-react";
@@ -43,7 +42,6 @@ export const titles: Record<Page, string> = {
   board: "Доска расследования",
   bonds: "Связи героев",
   log: "Журнал открытий",
-  admin: "Редактор",
 };
 export const icons = {
   home: House,
@@ -62,7 +60,6 @@ export const icons = {
   board: Pin,
   bonds: Waypoints,
   log: BookMarked,
-  admin: Feather,
 };
 export const pages = Object.keys(titles) as Page[];
 export const storeKey = "fog:lotm:v1";
@@ -116,24 +113,17 @@ export function local(): User {
     return base;
   }
 }
-export async function api<T>(
-  path: string,
-  body?: unknown,
-  key?: string,
-): Promise<T> {
+export async function api<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch("/api/" + path, {
     method: body ? "POST" : "GET",
-    headers: {
-      "Content-Type": "application/json",
-      ...(key ? { Authorization: "Bearer " + key } : {}),
-    },
+    headers: { "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   });
   if (!res.ok)
     throw Error(
       res.status === 403
-        ? "Доступ закрыт. Проверьте ключ редактора."
+        ? "Доступ закрыт."
         : (await res.json().catch(() => ({}))).error || "Ошибка сервера",
     );
   return res.json();
@@ -163,8 +153,6 @@ type State = {
   busy: boolean;
   notify: (s: string) => void;
   read: (n: number, pos?: number, line?: number) => void;
-  preview: (w?: World) => void;
-  admin: boolean;
 };
 export const Context = createContext<State>(null!);
 export const useApp = () => useContext(Context);

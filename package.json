@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Над серым туманом — интерактивный атлас читателя",
   "scripts": {
-    "test": "vitest run tests/spoiler.test.ts",
+    "test": "vitest run tests/spoiler.test.ts tests/published.test.ts",
     "build": "tsc && vite build",
     "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.ts",
     "dev": "npm run build && npm start",

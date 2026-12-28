@@ -1,7 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { randomUUID } from "node:crypto";
 const baseURL = "http://127.0.0.1:4197";
-process.env.TEST_TOKEN ??= randomUUID();
 export default defineConfig({
   testDir: "tests",
   testMatch: "**/*.spec.ts",
@@ -20,7 +18,6 @@ export default defineConfig({
       PORT: "4197",
       HOST: "127.0.0.1",
       DB_PATH: ":memory:",
-      ADMIN_TOKEN: process.env.TEST_TOKEN,
     },
     reuseExistingServer: false,
   },

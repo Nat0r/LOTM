@@ -10,7 +10,6 @@ services:
       DB_PATH: /app/data/atlas.sqlite
       SECURE_COOKIE: "1"
       LOCAL_LIBRARY: "0"
-      ADMIN_TOKEN: ""
     volumes:
       - atlas:/app/data
     ports:

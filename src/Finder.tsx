@@ -37,7 +37,7 @@ export default function Finder() {
     let active = true;
     const timer = setTimeout(async () => {
       const [book, own] = await Promise.all([
-        w.volumes.some((v) => v.local)
+        w.volumes.some((v) => v.local || v.published)
           ? api<Hit[]>("search", { q: word, at: w.limit }).catch(() => [])
           : [],
         localMatches(w.limit, word, []).catch(() => nothing),

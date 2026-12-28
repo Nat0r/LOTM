@@ -37,11 +37,11 @@ const rows = (table: "entries" | "chapters") =>
     )
     .all(work)
     .map((r) => JSON.parse(String(r.payload)));
-export let revision = Number(
+let revision = Number(
   db.prepare("SELECT revision FROM works WHERE id=?").get(work)?.revision || 0,
 );
 export let book: Book;
-export function save(input: unknown, install = false) {
+function save(input: unknown, install = false) {
   const data = schema.parse(input);
   db.exec("BEGIN IMMEDIATE");
   try {

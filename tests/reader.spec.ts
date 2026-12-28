@@ -109,12 +109,12 @@ test("mobile, local text, bookmarks, themes and notes survive reload", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
 });
-test("public API isolation, validation, editor and revision control", async ({
+test("public API isolation and no editing endpoints", async ({
   request,
   browser,
 }) => {
-  expect((await request.get("/api/admin")).status()).toBe(403);
-  expect((await request.get("/api/admin/preview/7")).status()).toBe(403);
+  expect((await request.get("/api/admin")).status()).toBe(404);
+  expect((await request.get("/api/admin/preview/7")).status()).toBe(404);
   for (const path of ["/server/seed.ts", "/data/atlas.sqlite", "/.env"])
     expect((await request.get(path)).status()).toBe(404);
   expect(
@@ -131,22 +131,22 @@ test("public API isolation, validation, editor and revision control", async ({
   const world = await other.request.get("http://127.0.0.1:4197/api/world?at=7");
   expect((await world.json()).records).toHaveLength(0);
   await other.close();
-  const headers = { authorization: "Bearer " + process.env.TEST_TOKEN };
-  const data = await (await request.get("/api/admin", { headers })).json();
-  data.book.entries.push({
-    id: "trial",
-    kind: "people",
-    at: 1,
-    source: "test",
-    name: "Draft",
-  });
-  expect((await request.post("/api/admin", { headers, data })).status()).toBe(
-    200,
-  );
-  expect((await request.post("/api/admin", { headers, data })).status()).toBe(
-    409,
-  );
-  expect(await (await request.get("/api/world")).text()).not.toContain("Draft");
+  expect(
+    (await request.post("/api/admin", { data: { book: {} } })).status(),
+  ).toBe(404);
+  expect(
+    (
+      await request.post("/api/upload", {
+        multipart: {
+          jpg: {
+            name: "test.jpg",
+            mimeType: "image/jpeg",
+            buffer: Buffer.from([255, 216, 255, 217]),
+          },
+        },
+      })
+    ).status(),
+  ).toBe(403);
 });
 test("archive screens and audio controls", async ({ page }) => {
   await page.goto("/");
@@ -179,36 +179,25 @@ test("archive screens and audio controls", async ({ page }) => {
     .click();
   await expect(page.getByRole("dialog")).toContainText("Посещено");
 });
-test("editor publishes an approved version and previews a prior chapter", async ({
+test("settings and reader offer no editor or photo import", async ({
   page,
 }) => {
   await page.goto("/#admin");
-  await page.getByLabel("Ключ администратора").fill(process.env.TEST_TOKEN!);
-  await page.getByRole("button", { name: "Войти" }).click();
-  await page
-    .getByLabel("Источник для новых сведений")
-    .fill("Редакторский тест");
-  await page.getByLabel("Глава раскрытия").fill("3");
-  await page.getByLabel("Тип", { exact: true }).selectOption("items");
-  await page.getByText("Добавить запись", { exact: true }).click();
-  await page.getByLabel("Название").fill("Тестовое перо");
-  await page.getByLabel("Запись проверена").check();
-  await page.getByText("Добавить версию факта").click();
-  await page.getByLabel("Значение").fill("Тестовая версия");
-  await page.getByLabel("Проверено", { exact: true }).check();
-  page.on("dialog", (d) => d.accept());
-  await page.getByText("Проверить и сохранить").click();
-  await expect(page.getByRole("status")).toContainText("Сохранено");
-  await page.getByLabel("Глава раскрытия").fill("2");
-  await page.getByText("Просмотр опубликованного").click();
-  await expect(page.getByText("Проверка · Глава 2")).toBeVisible();
-  await page.goto("/#items");
-  await expect(page.getByText("Здесь пока лишь серый туман")).toBeVisible();
-  await page.getByText("Завершить", { exact: true }).click();
-  await page.goto("/");
-  await manual(page, 3);
-  await page.goto("/#items");
-  await expect(page.locator(".entry")).toContainText("Тестовая версия");
+  await expect(page.getByText("Начать чтение")).toBeVisible();
+  await page.goto("/#settings");
+  await expect(page.getByRole("heading", { name: "Настройки" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Вход для редактора");
+  await page.goto("/#reader");
+  const input = page.getByLabel("Загрузить том I");
+  await expect(input).toHaveAttribute("accept", ".txt,.fb2");
+  await input.setInputFiles({
+    name: "portrait.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from([255, 216, 255, 217]),
+  });
+  await expect(page.getByRole("status")).toContainText(
+    "только текстовые файлы",
+  );
 });
 test("a second tab follows confirmations and historical limits", async ({
   page,

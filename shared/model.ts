@@ -11,15 +11,7 @@ export const kinds = [
 ] as const;
 export type Kind = (typeof kinds)[number];
 export type Page =
-  | Kind
-  | "home"
-  | "reader"
-  | "log"
-  | "board"
-  | "bonds"
-  | "notes"
-  | "settings"
-  | "admin";
+  Kind | "home" | "reader" | "log" | "board" | "bonds" | "notes" | "settings";
 export type Chapter = {
   number: number;
   volume: number;
@@ -124,9 +116,9 @@ export type Volume = {
   end: number;
   // The full text of this volume lies on the reader's computer.
   local?: boolean;
+  published?: boolean;
 };
 export type World = {
-  plate?: string;
   limit: number;
   records: RecordView[];
   volumes: Volume[];

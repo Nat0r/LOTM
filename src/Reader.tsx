@@ -147,8 +147,7 @@ export default function Reader({ jump }: Jump) {
   return <ChapterView key={n} n={n} jump={jump} />;
 }
 function ChapterView({ n, jump }: { n: number } & Jump) {
-  const { w, u, read, patch, progress, busy, modal, notify, admin, open } =
-    useApp();
+  const { w, u, read, patch, progress, busy, modal, notify, open } = useApp();
   const scene = w.records.find((e) => e.kind === "events" && e.at === n);
   const focusLine = jump?.n === n && w.limit >= n ? jump.line : undefined;
   const [settings, set] = useState(false),
@@ -168,7 +167,7 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
   const posKey = "pos:" + n;
   const previous = () => n > 1 && read(n - 1),
     next = () => n < last(w) && read(n + 1);
-  const unread = !admin && u.asOf === null && n > u.max;
+  const unread = u.asOf === null && n > u.max;
   // Turning the page with the button means that the chapter has been read.
   async function forward() {
     if (
@@ -243,6 +242,13 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
   async function importFile(f?: File, whole = false) {
     if (!f) return;
     try {
+      if (
+        f.type.startsWith("image/") ||
+        !(whole ? /\.(txt|fb2)$/i : /\.txt$/i).test(f.name)
+      )
+        throw Error(
+          "Для чтения поддерживаются только текстовые файлы TXT и FB2.",
+        );
       if (whole) {
         if (f.size > 32000000)
           throw Error("Максимальный размер файла тома — 32 МБ");
@@ -430,6 +436,9 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
                   Связанные записи <ArrowRight />
                 </button>
               )}
+              {edition && chapter.source && (
+                <small className="sources">{chapter.source}</small>
+              )}
               {!edition && (
                 <div className="sources">
                   <a
@@ -495,7 +504,7 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
               <div className="chapterEnd">
                 <button
                   className="primary"
-                  disabled={busy || admin || (u.done === n && u.asOf === null)}
+                  disabled={busy || (u.done === n && u.asOf === null)}
                   onClick={() => {
                     if (
                       (n <= u.max + 1 && u.asOf === null) ||
@@ -514,7 +523,7 @@ function ChapterView({ n, jump }: { n: number } & Jump) {
                     : "Отметить главу прочитанной"}
                 </button>
                 {n < u.max && u.asOf !== n && (
-                  <button disabled={admin} onClick={() => progress(u.done, n)}>
+                  <button onClick={() => progress(u.done, n)}>
                     <History />
                     Показать мир после этой главы
                   </button>

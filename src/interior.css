@@ -527,45 +527,6 @@ summary {
     --opening: 1;
   }
 }
-.editor h1 {
-  margin-bottom: 26px;
-}
-.editor [role="status"] {
-  position: sticky;
-  bottom: 15px;
-  background: #322d24;
-  padding: 15px;
-  color: #ffe4b2;
-}
-fieldset {
-  border: 0;
-  padding: 0;
-  min-width: 0;
-}
-.fact {
-  border-left: 1px solid var(--border);
-  padding-left: 18px;
-  margin: 20px 0;
-}
-.fact textarea {
-  min-height: 75px;
-}
-.plot {
-  position: relative;
-  cursor: crosshair;
-}
-.plot img {
-  width: 100%;
-  display: block;
-}
-.plot b {
-  position: absolute;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: #772c2c;
-  transform: translate(-50%, -50%);
-}
 .lite .fog {
   display: none;
 }

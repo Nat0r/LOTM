@@ -27,7 +27,7 @@ export function References({ r }: { r: RecordView }) {
     if (r.kind !== "events")
       Promise.all([
         localMatches(w.limit, r.name, [...keys]).catch(() => nothing),
-        w.volumes.some((v) => v.local)
+        w.volumes.some((v) => v.local || v.published)
           ? api<Record<number, Hit>>("matches", {
               id: r.id,
               at: w.limit,
@@ -125,6 +125,7 @@ export function References({ r }: { r: RecordView }) {
                 {hit ? "К абзацу" : "Открыть главу"}
               </button>
               {!rangeOf(w.volumes, n)?.local &&
+                !rangeOf(w.volumes, n)?.published &&
                 source.startsWith("https://www.webnovel.com/") &&
                 !onlyLocal && (
                   <a

@@ -1,5 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import type { Request } from "express";
+import { z } from "zod";
 import {
   rangeOf,
   type Edition,
@@ -8,7 +10,8 @@ import {
   type World,
 } from "../shared/model.ts";
 
-// Reader-owned assets are never exported by the editor or referenced by dist.
+// Public material is installed separately from the reader's own files.
+const publishedDir = process.env.PUBLISHED_CONTENT_DIR || "data/published";
 // SECURE_COOKIE means an HTTPS proxy, whose requests can look like local ones.
 const localOnly =
   (process.env.HOST || "127.0.0.1") === "127.0.0.1" &&
@@ -30,7 +33,6 @@ function watched<T>(file: string, fallback: T): () => T {
   let stamp = 0,
     value = fallback;
   return () => {
-    if (!localOnly) return fallback;
     const info = statSync(file, { throwIfNoEntry: false });
     if (!info) {
       stamp = 0;
@@ -48,16 +50,82 @@ function watched<T>(file: string, fallback: T): () => T {
 }
 // One file per volume. Its chapters go in order, without their numbers.
 const shelf = new Map<number, () => Edition[]>();
-function editions({ volume, start, end }: Volume) {
+const editionsForPublication = new Map<number, () => unknown>();
+const chapterFormat = z
+  .object({
+    title: z.string().min(1).max(400),
+    rows: z
+      .array(
+        z.array(z.tuple([z.string(), z.enum(["", "em", "strong", "note"])])),
+      )
+      .min(1),
+    notes: z.array(z.string()),
+    after: z.array(z.string()),
+  })
+  .refine(({ rows, notes }) =>
+    rows.every(
+      (row) =>
+        row.length > 0 &&
+        row.every(
+          ([value, style]) =>
+            style !== "note" ||
+            (/^[1-9]\d*$/.test(value) && Number(value) <= notes.length),
+        ),
+    ),
+  );
+const publicationFormat = z.object({
+  start: z.number().int().positive(),
+  source: z.string().trim().min(1).max(400),
+  chapters: z.array(chapterFormat),
+});
+type Publication = z.infer<typeof publicationFormat>;
+const validatedPublications = new WeakMap<object, Publication | null>();
+function publication({ volume, start, end }: Volume) {
+  if (!editionsForPublication.has(volume))
+    editionsForPublication.set(
+      volume,
+      watched<unknown>(join(publishedDir, "volume-" + volume + ".json"), null),
+    );
+  const file = editionsForPublication.get(volume)!();
+  if (!file || typeof file !== "object") return;
+  if (!validatedPublications.has(file)) {
+    const parsed = publicationFormat.safeParse(file);
+    validatedPublications.set(file, parsed.success ? parsed.data : null);
+    if (!parsed.success)
+      console.error("Некорректный файл опубликованного тома " + volume);
+  }
+  const result = validatedPublications.get(file);
+  if (
+    result &&
+    result.start === start &&
+    result.chapters.length === end - start + 1
+  )
+    return result;
+}
+function personalEditions({ volume, start, end }: Volume) {
+  if (!localOnly) return [];
   if (!shelf.has(volume))
     shelf.set(volume, watched("data/volume-" + volume + ".json", []));
   const list = shelf.get(volume)!();
   // A file of another length would shift the chapters, so it is not used.
   return list.length === end - start + 1 ? list : [];
 }
-export function edition(volumes: Volume[], n: number) {
+function editions(v: Volume, personal: boolean) {
+  const local = personal ? personalEditions(v) : [];
+  return local.length ? local : (publication(v)?.chapters ?? []);
+}
+export function edition(volumes: Volume[], n: number, personal = true) {
   const v = rangeOf(volumes, n);
-  return v && editions(v)[n - v.start];
+  return v && editions(v, personal)[n - v.start];
+}
+export function publishedSource(
+  volumes: Volume[],
+  n: number,
+  personal: boolean,
+) {
+  const v = rangeOf(volumes, n);
+  if (v && !(personal && personalEditions(v).length))
+    return publication(v)?.source;
 }
 const plain = new WeakMap<Edition, string[]>();
 function paragraphs(c: Edition) {
@@ -70,15 +138,18 @@ function paragraphs(c: Edition) {
   }
   return list;
 }
-// Chapters with a local text in reading order.
-function pages(volumes: Volume[], from: number, to: number) {
+// Chapters with available text in reading order.
+function pages(volumes: Volume[], from: number, to: number, personal: boolean) {
   return volumes
-    .flatMap((v) => editions(v).map((c, i) => ({ n: v.start + i, c })))
+    .filter((v) => v.end >= from && v.start <= to)
+    .flatMap((v) =>
+      editions(v, personal).map((c, i) => ({ n: v.start + i, c })),
+    )
     .filter(({ n }) => n >= from && n <= to)
     .map(({ n, c }) => ({ n, text: paragraphs(c) }));
 }
 type Picture = {
-  format: "png" | "jpeg";
+  format: "png" | "jpeg" | "webp";
   url?: string;
   whole?: boolean;
   credit: string;
@@ -90,22 +161,54 @@ const pictures = watched<Record<string, Picture>>(
   "data/portraits/index.json",
   {},
 );
+const publicPictures = watched<Record<string, unknown>>(
+  join(publishedDir, "portraits", "index.json"),
+  {},
+);
+const publicPicture = z.object({
+  at: z.number().int().nonnegative(),
+  format: z.enum(["png", "jpeg", "webp"]),
+  credit: z.string().trim().min(1).max(400),
+  url: z.url({ protocol: /^https$/ }).optional(),
+  zoom: z.number().min(1).max(5).default(1),
+  x: z.number().min(0).max(100).default(50),
+  y: z.number().min(0).max(100).default(35),
+  whole: z.boolean().optional(),
+});
+function picture(
+  id: string,
+  limit: number,
+  personal: boolean,
+  local: Record<string, Picture> = personal && localOnly ? pictures() : {},
+  shared = publicPictures(),
+) {
+  if (!/^[a-z]\d+$/.test(id)) return;
+  const own = local?.[id];
+  if (own && ["jpeg", "png", "webp"].includes(own.format)) {
+    const file = join("data/portraits", id + "." + own.format);
+    if (statSync(file, { throwIfNoEntry: false })?.isFile())
+      return { entry: own, file };
+  }
+  const source = shared?.[id];
+  if (!source) return;
+  const sharedEntry = publicPicture.safeParse(source);
+  if (!sharedEntry.success || sharedEntry.data.at > limit) return;
+  const entry = sharedEntry.data;
+  const file = join(publishedDir, "portraits", id + "." + entry.format);
+  if (statSync(file, { throwIfNoEntry: false })?.isFile())
+    return { entry, file };
+}
 // A crest on a chair is shown only after the book describes it. The card of the same
 // guest ("k") is another picture and comes with the guest.
 export const crest = "Символ кресла";
 export const pictured = (id: string, kind: string, described: unknown) =>
   kind !== "tarot" || id.startsWith("k") || !!described;
-export function portrait(id: string) {
-  const picture = pictures()[id];
-  if (
-    !/^[a-z]\d+$/.test(id) ||
-    !picture ||
-    !["jpeg", "png"].includes(picture.format)
-  )
-    return;
+export function portrait(id: string, limit: number, personal = true) {
+  const asset = picture(id, limit, personal);
+  if (!asset) return;
   return {
-    format: picture.format,
-    bytes: readFileSync("data/portraits/" + id + "." + picture.format),
+    format: asset.entry.format,
+    bytes: readFileSync(asset.file),
   };
 }
 const terms: Record<string, string> = {
@@ -133,10 +236,14 @@ function translate(text: string) {
   for (const [a, b] of Object.entries(terms)) text = text.replaceAll(a, b);
   return text;
 }
-export function localWorld(w: World) {
-  for (const v of w.volumes) v.local = editions(v).length > 0;
-  const texts = w.volumes.some((v) => v.local);
-  const gallery = pictures();
+export function localWorld(w: World, personal = true) {
+  for (const v of w.volumes) {
+    if (personal && personalEditions(v).length) v.local = true;
+    if (publication(v)) v.published = true;
+  }
+  const texts = w.volumes.some((v) => v.local || v.published);
+  const gallery = personal && localOnly ? pictures() : {};
+  const shared = publicPictures();
   for (const r of w.records) {
     if (texts && aliases[r.id])
       r.mention = named(r.id)
@@ -151,9 +258,12 @@ export function localWorld(w: World) {
         if (l.context) l.context = translate(l.context);
       }
     }
-    const img = gallery[r.id];
-    if (r.kind === "tarot" && gallery[r.id.replace("t", "k")])
-      r.card = "/api/portrait/" + r.id.replace("t", "k");
+    const img = picture(r.id, w.limit, personal, gallery, shared)?.entry;
+    if (r.kind === "tarot") {
+      const cardId = r.id.replace("t", "k");
+      if (picture(cardId, w.limit, personal, gallery, shared))
+        r.card = "/api/portrait/" + cardId;
+    }
     const early = !pictured(r.id, r.kind, r.fields[crest]);
     if (!r.image && img && !early) {
       const { url, credit, x, y, zoom, whole } = img;
@@ -399,9 +509,14 @@ const inflected = (alias: string) =>
   "(?:" + alias + ")(?:ами|ями|ому|ой|ом|ей|ью|ем|ии|ов|[аяуюеиыйь])?";
 const folded = (s: string) => s.toLowerCase().replaceAll("ё", "е");
 // The first matching paragraph of every chapter the reader has confirmed.
-export function searchText(volumes: Volume[], q: string, limit: number) {
+export function searchText(
+  volumes: Volume[],
+  q: string,
+  limit: number,
+  personal = true,
+) {
   const word = folded(q);
-  return pages(volumes, 1, limit).flatMap(({ n, text }) => {
+  return pages(volumes, 1, limit, personal).flatMap(({ n, text }) => {
     let count = 0,
       first: { line: number; snippet: string } | undefined;
     for (const [line, p] of text.entries()) {
@@ -421,14 +536,19 @@ export function searchText(volumes: Volume[], q: string, limit: number) {
     return first ? [{ n, count, ...first }] : [];
   });
 }
-export function matches(volumes: Volume[], record: RecordView, limit: number) {
+export function matches(
+  volumes: Volume[],
+  record: RecordView,
+  limit: number,
+  personal = true,
+) {
   const result: Record<
     number,
     { line: number; snippet: string; edition: true }
   > = {};
   // A name of a later chapter does not find its owner in the earlier ones.
   const names = named(record.id);
-  for (const { n, text } of pages(volumes, record.at, limit)) {
+  for (const { n, text } of pages(volumes, record.at, limit, personal)) {
     const open = names.filter(([from]) => from <= n).map(([, alias]) => alias);
     if (names.length && !open.length) continue;
     const re = open.length

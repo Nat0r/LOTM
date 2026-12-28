@@ -52,7 +52,6 @@ import "./paths.css";
 import "./table.css";
 import "./discover.css";
 const Atlas = lazy(() => import("./Atlas"));
-const Admin = lazy(() => import("./Admin"));
 function Nav({ page }: { page: Page }) {
   const { go, modal, u } = useApp();
   return (
@@ -133,17 +132,10 @@ function Navigation({ all }: { all: boolean }) {
       <h2>{all ? "Навигация" : "Архив мира"}</h2>
       <div className="navlist">
         {(all
-          ? pages.filter((p) => p !== "admin")
+          ? pages
           : pages.filter(
               (p) =>
-                ![
-                  "home",
-                  "reader",
-                  "map",
-                  "notes",
-                  "settings",
-                  "admin",
-                ].includes(p),
+                !["home", "reader", "map", "notes", "settings"].includes(p),
             )
         ).map((p) => {
           const Icon = icons[p];
@@ -160,12 +152,11 @@ function Navigation({ all }: { all: boolean }) {
   );
 }
 function Progress() {
-  const { w, u, progress, busy, admin } = useApp();
+  const { w, u, progress, busy } = useApp();
   const [past, set] = useState(u.asOf !== null),
     [n, number] = useState(String(u.asOf ?? u.max)),
     [audio, toggle] = useState(u.audio);
   const cap = past ? u.max : last(w);
-  if (admin) return <p>В режиме проверки границу задаёт редактор.</p>;
   return (
     <form
       onSubmit={(e) => {
@@ -230,15 +221,13 @@ const route = () => pages.find((p) => p === location.hash.slice(1)) || "home";
 function App() {
   const [page, setPage] = useState(route),
     [u, setUser] = useState(local),
-    [world, setWorld] = useState<World>(),
-    [view, preview] = useState<World>();
+    [w, setWorld] = useState<World>();
   const [popup, modal] = useState<Modal>(null),
     [detail, show] = useState<string>(),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [msg, notify] = useState(""),
     [found, reveal] = useState<number>();
-  const w = view || world;
   const timer = useRef(0);
   function patch(p: Partial<User>) {
     setUser((old) => ({ ...old, ...p }));
@@ -333,7 +322,7 @@ function App() {
     audio = u.audio,
     quiet = audio,
   ) {
-    if (busy || view) return;
+    if (busy) return;
     wait(true);
     const max = Math.max(n, u.max);
     try {
@@ -418,7 +407,7 @@ function App() {
   const selected = w.records.find((r) => r.id === detail);
   const newItems = found === undefined ? [] : discoveries(w, found).fresh;
   const answers = found === undefined ? [] : discoveries(w, found).changed;
-  const banner = view || u.asOf !== null || u.audio;
+  const banner = u.asOf !== null || u.audio;
   return (
     <Context.Provider
       value={{
@@ -432,8 +421,6 @@ function App() {
         busy,
         notify,
         progress: (n, a = null, b, quiet) => update(n, a, b, quiet),
-        preview,
-        admin: !!view,
       }}
     >
       <div
@@ -444,19 +431,7 @@ function App() {
         <Nav page={page} />
         {banner && (
           <div className="strip">
-            {view ? (
-              <>
-                <span>Проверка · Глава {w.limit}</span>
-                <button
-                  onClick={() => {
-                    preview(undefined);
-                    go("admin");
-                  }}
-                >
-                  Завершить
-                </button>
-              </>
-            ) : u.asOf !== null && !u.audio ? (
+            {u.asOf !== null && !u.audio ? (
               <>
                 <span>Исторический просмотр · {u.asOf}</span>
                 <button onClick={() => update(u.done, null)}>Вернуться</button>
@@ -516,8 +491,6 @@ function App() {
             <Bonds />
           ) : page === "notes" ? (
             <Notes />
-          ) : page === "admin" ? (
-            <Admin />
           ) : (
             <Archive key={page} page={page} />
           )}

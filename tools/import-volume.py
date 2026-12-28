@@ -1,4 +1,4 @@
-"""Import one volume of a reader's own FB2. Produces a local-only, non-HTML edition.
+"""Convert one volume of an FB2 file into the reader's structured chapter format.
 
 python tools/import-volume.py book.fb2 2 [--replace]
 
@@ -10,12 +10,15 @@ Known mistakes of the edition are listed in data/corrections.json:
 A place with a paragraph number changes only that paragraph.
 """
 from pathlib import Path
+import argparse
 import json
+import os
 import re
-import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 data = Path(__file__).resolve().parents[1] / "data"
+volume_ranges = {1: (1, 213), 2: (214, 482)}
 # Greek capitals that look like Cyrillic ones come from a scanned text.
 greek = str.maketrans("ΑΒΕΗΚΜΟΡΤΧοα", "АВЕНКМОРТХоа")
 word = r"(?<![А-Яа-яЁё]){}(?![А-Яа-яЁё])"
@@ -216,13 +219,39 @@ def load(path, volume=1):
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--replace"]
-    volume = int(args[1]) if len(args) > 1 else 1
-    start, chapters = load(args[0], volume)
+    parser = argparse.ArgumentParser(description="Подготовить том для читалки")
+    parser.add_argument("fb2", type=Path)
+    parser.add_argument("volume", type=int, nargs="?", default=1)
+    parser.add_argument("--replace", action="store_true")
+    parser.add_argument("--publish-source", help="Источник издания и разрешение на публичное размещение")
+    args = parser.parse_args()
+    volume = args.volume
+    start, chapters = load(args.fb2, volume)
     dest = data / f"volume-{volume}.json"
-    dest.parent.mkdir(exist_ok=True)
-    with dest.open("w" if "--replace" in sys.argv else "x", encoding="utf-8") as file:
-        json.dump(chapters, file, ensure_ascii=False, separators=(",", ":"))
+    content = chapters
+    if args.publish_source is not None:
+        source = args.publish_source.strip()
+        if not source or len(source) > 400:
+            parser.error("Укажите источник для публичного тома длиной до 400 символов.")
+        expected = volume_ranges.get(volume)
+        if (start, start + len(chapters) - 1) != expected:
+            parser.error(f"Ожидался полный том из каталога, диапазон {expected}.")
+        directory = Path(os.environ.get("PUBLISHED_CONTENT_DIR") or data / "published")
+        dest = directory / dest.name
+        content = {"start": start, "source": source, "chapters": chapters}
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=dest.parent, delete=False) as file:
+        staged = Path(file.name)
+        try:
+            json.dump(content, file, ensure_ascii=False, separators=(",", ":"))
+            file.close()
+            if args.replace:
+                staged.replace(dest)
+            else:
+                os.link(staged, dest)
+        finally:
+            file.close()
+            staged.unlink(missing_ok=True)
     print("Volume", volume, "from chapter", start, "·", len(chapters), "chapters,",
           sum(len(c["rows"]) for c in chapters), "paragraphs,",
           sum(len(c["notes"]) for c in chapters), "footnotes")
