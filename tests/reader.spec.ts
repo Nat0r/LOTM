@@ -756,6 +756,7 @@ test("the third-volume voyage opens by arrival and preserves the map view in ano
   const initial = await width();
   await map.getByTitle("Приблизить").click();
   await expect.poll(width).toBeGreaterThan(initial);
+  await expect(map.locator(".leaflet-map-pane.leaflet-zoom-anim")).toHaveCount(0);
   const zoomed = await width();
   await manual(page, 497);
   await expect(plate).toHaveAttribute("src", "/api/plate?at=497");
