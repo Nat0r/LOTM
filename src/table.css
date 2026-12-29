@@ -71,7 +71,7 @@
   z-index: 1;
 }
 .hall > .nearest {
-  z-index: 4;
+  z-index: 2;
   pointer-events: none;
 }
 .oculus {
@@ -309,6 +309,39 @@
 .head .plate strong {
   font-size: 28px;
 }
+.member:not(.crowded):is(.on-left, .on-right) .plate {
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 4px;
+  background: #080b0cd9;
+  border-radius: 3px;
+}
+.member:not(.crowded).on-left .plate {
+  right: calc(100% + 4px);
+  left: auto;
+  text-align: right;
+}
+.member:not(.crowded).on-right .plate {
+  left: calc(100% + 4px);
+  text-align: left;
+}
+.member:not(.crowded):is(.on-left, .on-right) .plate strong {
+  font-size: 19px;
+}
+.member:not(.crowded):is(.on-left, .on-right) .plate small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.15;
+}
+.member.tight[data-seat="6"] .plate {
+  margin-top: -6px;
+}
+.member.tight[data-seat="8"] .plate {
+  margin-top: 6px;
+}
+.member.tight.on-left .plate strong {
+  font-size: 16px;
+}
 .crowded:not(.head) .plate {
   display: none;
 }
@@ -527,6 +560,19 @@
   }
   .head .plate small {
     max-width: none;
+  }
+  .tail .plate {
+    top: auto;
+    bottom: calc(100% + 4px);
+  }
+  .member:not(.crowded):is(.on-left, .on-right) .plate {
+    padding: 2px;
+  }
+  .member:not(.crowded):is(.on-left, .on-right) .plate strong {
+    font-size: clamp(11px, 3.25vw, 16px);
+  }
+  .member:not(.crowded):is(.on-left, .on-right) .plate small {
+    font-size: clamp(9px, 2.45vw, 11px);
   }
   /* The table is narrow here, so the card of the guest lies below it. */
   .spotlight {

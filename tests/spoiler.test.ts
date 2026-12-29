@@ -14,6 +14,28 @@ import {
   voyageLeg,
 } from "../shared/model";
 describe("Spoiler Engine", () => {
+  it("keeps Cattleya's affiliation a rumor until she confirms it herself", () => {
+    const record = (id: string, at: number) =>
+      project(seed, at).records.find((r) => r.id === id);
+    const early = record("a66", 563)!;
+    expect(early.fields["Принадлежность"]).toMatch(/Каттлею подозревали/);
+    expect(early.links.some(({ to }) => to === "g18")).toBe(false);
+    expect(record("t8", 563)).toBeUndefined();
+    const confirmed = record("a66", 564)!;
+    expect(confirmed.fields["Принадлежность"]).toMatch(
+      /^Член Аскетического Ордена Моисея/,
+    );
+    expect(confirmed.links).toContainEqual(
+      expect.objectContaining({ to: "g18", at: 564 }),
+    );
+    expect(confirmed.links).toContainEqual(
+      expect.objectContaining({ to: "c564", at: 564 }),
+    );
+    expect(record("g18", 564)?.links).toContainEqual(
+      expect.objectContaining({ to: "a66", at: 564 }),
+    );
+    expect(record("t8", 564)?.name).toBe("Отшельник");
+  });
   it("charts Sonia Sea locations as their chapters unlock, with the lost lands beyond the sea", () => {
     const record = (id: string, at: number) =>
       project(seed, at).records.find((r) => r.id === id);

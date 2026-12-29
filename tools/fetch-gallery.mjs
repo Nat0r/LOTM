@@ -259,6 +259,7 @@ const list = [
   ["k5", "TencentVideo - 21 THE WORLD.jpg", "Карта Таро", 50, 50],
   ["k6", "TencentVideo - 01 THE MAGICIAN.jpg", "Карта Таро", 50, 50],
   ["k7", "TencentVideo - 18 THE MOON.jpg", "Карта Таро", 50, 50],
+  ["k8", "TencentVideo - 09 THE HERMIT.jpg", "Карта Таро", 50, 50],
 ];
 const force = process.argv.includes("--force");
 const agent = { "user-agent": "above-the-fog/1.0 (personal reader)" };

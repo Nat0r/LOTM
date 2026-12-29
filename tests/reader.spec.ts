@@ -392,19 +392,57 @@ test("tarot table has room for every chair", async ({ page }) => {
     ).toBeLessThanOrEqual(size.width);
   }
 });
-test("the eighth Tarot member leaves every seated member labelled", async ({
+test("canon Tarot seats stay labelled and the Hermit receives card IX", async ({
   page,
 }) => {
   await page.goto("/#tarot");
-  await manual(page, 564);
+  await manual(page, 563);
   await expect(page.locator(".member")).toHaveCount(7);
-  await manual(page, 565);
+  expect((await page.request.get("/api/portrait/k8")).status()).toBe(404);
+  await manual(page, 564);
+  const card = page
+    .getByRole("button", { name: "Карта · Отшельник" })
+    .locator("img");
+  await expect(card).toHaveAttribute("src", "/api/portrait/k8");
+  await expect
+    .poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  expect(await (await page.request.get("/api/portrait/k8")).body()).toEqual(
+    await (await page.request.get("/api/tarot/9")).body(),
+  );
   for (const size of [
     { width: 1366, height: 768 },
     { width: 390, height: 844 },
+    { width: 320, height: 740 },
   ]) {
     await page.setViewportSize(size);
     await expect(page.locator(".member .plate:visible")).toHaveCount(8);
+    await expect
+      .poll(() =>
+        page.locator(".member .plate").evaluateAll((labels) =>
+          labels.every((el) => {
+            const rect = el.getBoundingClientRect();
+            return rect.left >= 0 && rect.right <= innerWidth;
+          }),
+        ),
+      )
+      .toBe(true);
+    for (const [name, chair] of [
+      ["Шут", 0],
+      ["Мир", 21],
+      ["Справедливость", 2],
+      ["Повешенный", 1],
+      ["Маг", 6],
+      ["Солнце", 5],
+      ["Отшельник", 8],
+      ["Луна", 9],
+    ] as const) {
+      await expect(
+        page
+          .locator(".member")
+          .filter({ has: page.getByText(name, { exact: true }) }),
+      ).toHaveAttribute("data-seat", String(chair));
+    }
     const seat = page.locator(".member").filter({ hasText: "Отшельник" });
     await expect(seat).toBeVisible();
     await seat.click();

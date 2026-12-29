@@ -62,11 +62,20 @@ function seats(r: Room): Seat[] {
   result.push({ x: r.w / 2, y: r.near + 66, s: 1.5, side: 0 });
   return result;
 }
-// Every guest keeps the same chair for good. The first seats are spread out and
-// follow chapter 144, where Justice and the Hanged Man face each other.
-const places = [
-  0, 3, 4, 14, 13, 19, 20, 9, 10, 1, 2, 5, 6, 7, 8, 11, 12, 15, 16, 17, 18, 21,
-];
+// Viewed from the World's end, the women are on the left (565). Justice and
+// Hanged Man face each other (6); Sun and Magician are two seats from Hanged Man
+// and Justice respectively (145, 312). Hermit sits beside Magician (565).
+// The Moon is on the men's side; his exact chair is inferred.
+const places = new Map([
+  ["t1", 0],
+  ["t2", 2],
+  ["t3", 1],
+  ["t4", 5],
+  ["t5", 21],
+  ["t6", 6],
+  ["t7", 9],
+  ["t8", 8],
+]);
 function stars(seed: number) {
   let n = seed * 7919 + 17;
   const next = () => (n = (n * 48271) % 2147483647) / 2147483647;
@@ -357,17 +366,17 @@ function diameter(count: number, narrow: boolean, head: boolean) {
       ? 58
       : count > 9
         ? 72
-        : 82
+        : 72
     : count > 12
       ? 60
       : count > 9
         ? 78
-        : 94;
+        : 74;
   return head ? size * 1.26 : size;
 }
 function position(n: number, seat: Seat, room: Room, count: number, d: number) {
   if (n === 0) return { x: seat.x, y: seat.y - 150 };
-  if (n === 21) return { x: seat.x, y: seat.y - 2 };
+  if (n === 21) return { x: seat.x, y: seat.y - 76 * seat.s };
   if (count <= 9) return { x: seat.x, y: seat.y - 78 * seat.s };
   // Closely spaced seats need two lanes to keep adjacent portraits clickable.
   const inner = (Math.floor((n - 1) / 2) & 1) === 0;
@@ -401,14 +410,22 @@ function Member({
   choose: () => void;
 }) {
   const { w } = useApp();
+  const tight = count <= 9 && (r.id === "t6" || r.id === "t8");
   const person = personOf(w, r),
-    d = diameter(count, room === tall, n === 0),
+    d = tight
+      ? room === tall
+        ? 53
+        : 44
+      : diameter(count, room === tall, n === 0),
     { x, y } = position(n, seat, room, count, d);
   return (
     <button
       className={
         "member" +
         (n === 0 ? " head" : "") +
+        (n === 21 ? " tail" : "") +
+        (seat.side < 0 ? " on-left" : seat.side > 0 ? " on-right" : "") +
+        (tight ? " tight" : "") +
         (count > 9 ? " crowded" : "") +
         (late !== undefined ? " arriving" : "") +
         (active ? " on" : "")
@@ -423,6 +440,7 @@ function Member({
       }
       aria-pressed={active}
       aria-label={r.name + (person ? " · " + person.name : "")}
+      data-seat={n}
       onClick={choose}
     >
       <span className="figure">
@@ -624,7 +642,11 @@ export default function Table() {
       </main>
     );
   const chosen = members.find((r) => r.id === picked);
-  const taken = new Map(members.map((r, i) => [places[i], r]));
+  const reserved = new Set(places.values());
+  const spare = [...all.keys()].filter((i) => !reserved.has(i)).values();
+  const taken = new Map(
+    members.map((r) => [places.get(r.id) ?? spare.next().value!, r]),
+  );
   return (
     <main
       className="castle"

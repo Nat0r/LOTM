@@ -118,6 +118,7 @@ export default function Atlas() {
   );
   const visible = places.filter((r) => !types.includes(r.fields["Тип"]));
   const sonia = visible.filter((r) => soniaPins.has(r.id));
+  const sea = places.find((r) => r.id === "b39");
   const mapped = new Map(
     visible.filter((r) => !uncharted(r)).map((r) => [r.id, r]),
   );
@@ -437,10 +438,14 @@ export default function Atlas() {
             <Route />
           </button>
         )}
-        {sonia.length >= 2 && (
+        {sea && sonia.length >= 2 && (
           <button
-            aria-label="Приблизить море Соня"
-            title="Море Соня"
+            aria-label={
+              "Приблизить " +
+              sea.name.charAt(0).toLowerCase() +
+              sea.name.slice(1)
+            }
+            title={sea.name}
             onClick={() => {
               list(false);
               query("");

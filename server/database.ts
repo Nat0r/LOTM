@@ -28,7 +28,7 @@ if (
   db.exec(readFileSync(new URL("./002.sql", import.meta.url), "utf8"));
 }
 const work = "lotm";
-const contentVersion = 13;
+const contentVersion = 14;
 const rows = (table: "entries" | "chapters") =>
   db
     .prepare(
@@ -87,7 +87,7 @@ if (revision) {
     next = catalog(next);
     if (version < 5) next = lore(next);
     if (version < 11) next = punctual(second(bonds(pathways(next))));
-    if (version < 12) next = third(next);
+    if (version < 14) next = third(next);
     if (version < 13) next = sonia(next);
     save(next, true);
   }
