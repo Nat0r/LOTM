@@ -82,7 +82,7 @@ export function Peek({ spot, close }: { spot: Spot; close: () => void }) {
           ? Math.max(12, spot.box.top - height - 12)
           : below,
     });
-  }, [spot]);
+  }, [spot, r]);
   useEffect(() => {
     const away = (e: Event) => {
       if (!(e.target instanceof Node && card.current?.contains(e.target)))
@@ -107,7 +107,10 @@ export function Peek({ spot, close }: { spot: Spot; close: () => void }) {
     <div className="peek" ref={card} style={place} role="note">
       {(r.kind === "people" || r.image) && <Portrait r={r} />}
       <div>
-        <small>{r.fields["Роль"] || "С главы " + r.at}</small>
+        <small>
+          {[r.fields["Роль"], r.fields["Ступень"]].filter(Boolean).join(" · ") ||
+            "С главы " + r.at}
+        </small>
         <strong>{r.fields["Полное имя"] || r.name}</strong>
         <p>{about}</p>
         <button onClick={() => open(r)}>Открыть досье</button>

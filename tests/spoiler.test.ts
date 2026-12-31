@@ -452,7 +452,7 @@ it("opens the next volume without touching the first one", () => {
   ]);
   expect(catalog(next, [213, 5, 3])).toEqual(next);
   expect(catalog(seed)).toEqual(seed);
-  expect(ranges(seed.chapters).map((v) => v.end)).toEqual([213, 482, 738]);
+  expect(ranges(seed.chapters).map((v) => v.end)).toEqual([213, 482, 732, 738]);
 });
 
 it("adds volume II once and keeps local edits", () => {
@@ -531,6 +531,45 @@ it("updates the third-volume catalog without exposing subsequent stops", async (
   expect(routes(505)).toContainEqual(["b44", "b45", 505]);
   expect(routes(516)).not.toContainEqual(["b46", "b27", 517]);
   expect(routes(517)).toContainEqual(["b46", "b27", 517]);
+  expect(routes(633)).not.toContainEqual(["b50", "b57", 634]);
+  expect(routes(634)).toContainEqual(["b50", "b57", 634]);
+  expect(routes(647)).toContainEqual(["b57", "b52", 647]);
+  expect(routes(647)).not.toContainEqual(["b50", "b52", 647]);
+});
+it("projects Traveler's profile changes and clues only after their chapters", () => {
+  const record = (id: string, at: number) =>
+    project(seed, at).records.find((r) => r.id === id);
+  expect(record("a1", 663)?.fields["Ступень"]).toBe("6 · Безликий");
+  expect(record("a1", 664)?.fields["Ступень"]).toBe("5 · Кукловод");
+  expect(record("a1", 731)?.fields["Псевдоним"]).toBe("Герман Воробей");
+  expect(record("a1", 732)?.fields["Псевдоним"]).toBe("Дуэйн Дантес");
+  expect(record("a6", 592)?.fields["Ступень"]).not.toMatch(/^6 ·/);
+  expect(record("a6", 594)?.fields["Ступень"]).toMatch(/^6 ·/);
+  expect(record("a144", 560)).toBeUndefined();
+  expect(record("a144", 561)?.fields["Роль"]).toBe("Посланница Клейна");
+  expect(record("d52", 505)).toBeUndefined();
+  expect(record("d52", 732)?.fields["Разгадка"]).toBeUndefined();
+  expect(verdict(record("d53", 548)!)).toBe("Есть предположение");
+  expect(verdict(record("d53", 549)!)).toBe("Есть ответ");
+  expect(record("d54", 703)?.history.some((f) => f.at === 704)).toBe(false);
+  expect(record("d54", 704)?.fields["Предположение"]).toContain("Анкевельтом");
+});
+
+it("replaces a shipped route and preserves an edited dossier", async () => {
+  const { reviseTraveler } = await import("../server/traveler-upgrade");
+  const old = structuredClone(seed);
+  for (const chapter of old.chapters.slice(732)) chapter.volume = 3;
+  const bayam = old.entries.find((r) => r.id === "b27")!;
+  bayam.name = "Моя подпись на карте";
+  const oravi = old.entries.find((r) => r.id === "b50")!;
+  oravi.links.push({ to: "b52", at: 647, label: voyageLeg, published: true });
+  const updated = schema.parse(reviseTraveler(old));
+  expect(updated.entries.find((r) => r.id === "b50")?.links).not.toContainEqual(
+    expect.objectContaining({ to: "b52", label: voyageLeg }),
+  );
+  expect(updated.entries.find((r) => r.id === "b27")?.name).toBe(bayam.name);
+  expect(ranges(updated.chapters).map((v) => v.end)).toEqual([213, 482, 732, 738]);
+  expect(reviseTraveler(updated)).toEqual(updated);
 });
 it("keeps the secrets of volume II until their chapters", () => {
   const text = (n: number) => JSON.stringify(project(seed, n));

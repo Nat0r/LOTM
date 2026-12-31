@@ -355,7 +355,7 @@ export default function Atlas() {
           >
             The Fool&apos;s Archives ↗
           </a>
-          <span>География · 阙憾空城 / SooYouna</span>
+          <span>Разметка условная · 阙憾空城 / SooYouna</span>
         </div>
       )}
       {!places.length && (

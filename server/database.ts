@@ -10,6 +10,7 @@ import { bonds } from "./bonds.ts";
 import { second } from "./second.ts";
 import { third } from "./third.ts";
 import { sonia } from "./sonia.ts";
+import { reviseTraveler } from "./traveler-upgrade.ts";
 import { punctual } from "./timing.ts";
 import { catalog } from "./volumes.ts";
 import { upgrade } from "./volume.ts";
@@ -28,7 +29,7 @@ if (
   db.exec(readFileSync(new URL("./002.sql", import.meta.url), "utf8"));
 }
 const work = "lotm";
-const contentVersion = 14;
+const contentVersion = 16;
 const rows = (table: "entries" | "chapters") =>
   db
     .prepare(
@@ -89,6 +90,7 @@ if (revision) {
     if (version < 11) next = punctual(second(bonds(pathways(next))));
     if (version < 14) next = third(next);
     if (version < 13) next = sonia(next);
+    if (version < 16) next = reviseTraveler(next);
     save(next, true);
   }
 } else save(seed, true);

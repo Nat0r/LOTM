@@ -18,7 +18,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 data = Path(__file__).resolve().parents[1] / "data"
-volume_ranges = {1: (1, 213), 2: (214, 482), 3: (483, 738)}
+volume_ranges = {1: (1, 213), 2: (214, 482), 3: (483, 732), 4: (733, 738)}
 # Greek capitals that look like Cyrillic ones come from a scanned text.
 greek = str.maketrans("ΑΒΕΗΚΜΟΡΤΧοα", "АВЕНКМОРТХоа")
 word = r"(?<![А-Яа-яЁё]){}(?![А-Яа-яЁё])"

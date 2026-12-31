@@ -379,7 +379,11 @@ export function Archive({ page }: { page: Kind | "log" }) {
                         <Portrait r={r} />
                         <span className="openedAt">Глава {at}</span>
                         <div className="characterCopy">
-                          <small>{r.fields["Роль"]}</small>
+                          <small>
+                            {[r.fields["Роль"], r.fields["Ступень"]]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
                           <h3>{fullName(r)}</h3>
                           <p>{r.fields["Кратко"] || r.fields["Описание"]}</p>
                         </div>

@@ -12,6 +12,7 @@ import {
 } from "../shared/model.ts";
 import { travelerNames } from "./third.ts";
 import { portraitSources } from "./portrait-sources.ts";
+import { travelerEnd } from "./volumes.ts";
 
 // Public material is installed separately from the reader's own files.
 const publishedDir = process.env.PUBLISHED_CONTENT_DIR || "data/published";
@@ -87,15 +88,15 @@ const publicationFormat = z.object({
 });
 type Publication = z.infer<typeof publicationFormat>;
 const validatedPublications = new WeakMap<object, Publication | null>();
-function publication({ volume, start, end }: Volume) {
+function publicationFile(volume: number) {
   if (!editionsForPublication.has(volume))
     editionsForPublication.set(
       volume,
       watched<unknown>(join(publishedDir, "volume-" + volume + ".json"), null),
     );
-  const file =
-    editionsForPublication.get(volume)!() ??
-    (volume === 3 ? travelerPublication() : null);
+  return editionsForPublication.get(volume)!();
+}
+function verifiedPublication(file: unknown, volume: number) {
   if (!file || typeof file !== "object") return;
   if (!validatedPublications.has(file)) {
     const parsed = publicationFormat.safeParse(file);
@@ -103,21 +104,48 @@ function publication({ volume, start, end }: Volume) {
     if (!parsed.success)
       console.error("Некорректный файл опубликованного тома " + volume);
   }
-  const result = validatedPublications.get(file);
+  return validatedPublications.get(file);
+}
+// Older installations shipped chapters 483–738 as one file. Keep its absolute
+// chapter numbers when reading either side of the canonical volume boundary.
+function oldTravelerSlice<T>(list: T[], { volume, start, end }: Volume) {
+  if (list.length !== 256) return [];
+  if (volume === 3 && start === 483 && end === travelerEnd)
+    return list.slice(0, travelerEnd - 482);
+  if (volume === 4 && start === travelerEnd + 1 && end <= 738)
+    return list.slice(start - 483, end - 482);
+  return [];
+}
+function publication(v: Volume) {
+  const { volume, start, end } = v;
+  const result = verifiedPublication(publicationFile(volume), volume);
   if (
     result &&
     result.start === start &&
     result.chapters.length === end - start + 1
   )
     return result;
+  if (volume !== 3 && volume !== 4) return;
+  for (const file of [publicationFile(3), travelerPublication()]) {
+    const legacy = verifiedPublication(file, 3);
+    if (legacy?.start !== 483) continue;
+    const chapters = oldTravelerSlice(legacy.chapters, v);
+    if (chapters.length) return { start, source: legacy.source, chapters };
+  }
 }
-function personalEditions({ volume, start, end }: Volume) {
-  if (!localOnly) return [];
+function personalFile(volume: number) {
   if (!shelf.has(volume))
     shelf.set(volume, watched("data/volume-" + volume + ".json", []));
-  const list = shelf.get(volume)!();
+  return shelf.get(volume)!();
+}
+function personalEditions(v: Volume) {
+  if (!localOnly) return [];
+  const list = personalFile(v.volume);
   // A file of another length would shift the chapters, so it is not used.
-  return list.length === end - start + 1 ? list : [];
+  if (list.length === v.end - v.start + 1) return list;
+  if (v.volume === 3 || v.volume === 4)
+    return oldTravelerSlice(personalFile(3), v);
+  return [];
 }
 function editions(v: Volume, personal: boolean) {
   const local = personal ? personalEditions(v) : [];

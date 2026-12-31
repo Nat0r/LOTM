@@ -503,10 +503,10 @@ test("progress beyond the last chapter is trimmed", async ({ page }) => {
   });
   // The refused request is expected here and is reported by the browser.
   await page.goto("/");
-  await expect(page.getByText("Том III · 256 из 256")).toBeVisible();
+  await expect(page.getByText("Том IV · 6 из 6")).toBeVisible();
   await page.goto("/#reader");
   await expect(page.getByLabel("Глава", { exact: true })).toHaveValue("738");
-  await expect(page.getByLabel("Том", { exact: true })).toHaveValue("3");
+  await expect(page.getByLabel("Том", { exact: true })).toHaveValue("4");
   expect(errors.splice(0).every((e) => e.includes("400"))).toBe(true);
 });
 test("next chapter marks the current one and the news wait on the main page", async ({
@@ -851,6 +851,25 @@ test("the third-volume voyage opens by arrival and preserves the map view in ano
   await expect(map.getByLabel("Глава", { exact: true })).toHaveValue("497");
   await expect(map.getByLabel("Том", { exact: true })).toHaveValue("3");
   await map.close();
+});
+
+test("an open character dossier follows confirmed and historical progress across tabs", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await manual(page, 663);
+  const archive = await page.context().newPage();
+  await archive.goto("/#people");
+  await archive.getByRole("heading", { name: "Клейн Моретти", exact: true }).click();
+  const dossier = archive.locator("dialog .profile");
+  await expect(dossier.getByText("6 · Безликий", { exact: true }).first()).toBeVisible();
+  await expect(dossier.getByText("5 · Кукловод", { exact: true })).toHaveCount(0);
+  await manual(page, 664);
+  await expect(dossier.getByText("5 · Кукловод", { exact: true }).first()).toBeVisible();
+  await manual(page, 663, true);
+  await expect(dossier.getByText("5 · Кукловод", { exact: true })).toHaveCount(0);
+  await expect(dossier.getByText("6 · Безликий", { exact: true }).first()).toBeVisible();
+  await archive.close();
 });
 
 test("the mobile case list opens a clue and jumps to its chapter", async ({

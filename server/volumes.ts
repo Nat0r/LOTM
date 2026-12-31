@@ -2,7 +2,9 @@ import type { Book, Chapter, Volume } from "../shared/model.ts";
 
 // Volumes the atlas knows about. Chapter numbers continue from volume to volume.
 // To open the next one, add its length here and raise contentVersion.
-export const lengths = [213, 269, 256];
+// Only the first six chapters of volume IV are currently available.
+export const lengths = [213, 269, 250, 6];
+export const travelerEnd = lengths[0] + lengths[1] + lengths[2];
 
 export function ranges(chapters: Pick<Chapter, "number" | "volume">[]) {
   const list: Volume[] = [];

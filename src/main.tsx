@@ -301,7 +301,7 @@ function App() {
         setWorld(next);
         setUser(incoming);
         reveal(undefined);
-        show(undefined);
+        show((id) => (next.records.some((r) => r.id === id) ? id : undefined));
       } catch {
         notify("Не удалось обновить архив из соседней вкладки");
       }
@@ -372,9 +372,10 @@ function App() {
         audio,
         news: opened ? (u.news ?? u.max) : u.news,
       });
-      modal(opened && !quiet ? "news" : null);
-      show(undefined);
-      reveal(opened && quiet ? u.max : undefined);
+      const keepDetail = next.records.some((r) => r.id === detail);
+      modal(opened && !quiet && !keepDetail ? "news" : null);
+      if (!keepDetail) show(undefined);
+      reveal(opened && (quiet || keepDetail) ? u.max : undefined);
       notify(
         asOf !== null
           ? "Архив после главы " + asOf
